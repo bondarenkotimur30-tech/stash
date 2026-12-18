@@ -4,354 +4,606 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Стеш: ресурсы</title>
-<meta name="description" content="Стеш-трекер: предметы, количество, шалкеры и дабл-сундуки. Поиск, сортировка, топ запасов.">
+<meta name="description" content="Стеш · цифровой двойник склада: ресурсы, количество, шалкеры, дабл-сундуки. Сцена, телеметрия, поиск и сортировка.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff8a3d'/%3E%3Cpath d='M16 6l9 10-9 10-9-10z' fill='%230b0e10'/%3E%3C/svg%3E">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 :root{
-  --bg:#0a0f0d;--panel:#111915;--topbg:rgba(10,15,13,.72);
-  --card:rgba(255,255,255,.04);--card-h:rgba(255,255,255,.07);
-  --bd:rgba(255,255,255,.08);--bd-h:rgba(52,211,153,.5);
-  --tx:#e9f2ec;--mut:#8ea79a;
-  --ac:#34d399;--ac2:#a3e635;--ac-ink:#052e22;
-  --shadow:0 24px 60px rgba(0,0,0,.5);--r:16px;color-scheme:dark;
+  --bg:#0a0c0e;--pan:rgba(17,21,24,.86);--pan2:rgba(24,29,33,.7);
+  --bd:rgba(255,255,255,.075);--bd2:rgba(255,255,255,.16);
+  --tx:#dfe7ec;--mut:#7a878f;--dim:#4f5b62;
+  --or:#ff8a3d;--or2:#ffb066;--or-dim:rgba(255,138,61,.13);
+  --ok:#54e39b;--cy:#5bd6e6;
+  --mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,"Courier New",monospace;
+  --r:10px;
 }
-:root[data-theme="light"]{
-  --bg:#f2f6f3;--panel:#fff;--topbg:rgba(242,246,243,.8);
-  --card:rgba(255,255,255,.82);--card-h:#fff;
-  --bd:rgba(10,40,25,.1);--bd-h:rgba(15,157,99,.55);
-  --tx:#10231a;--mut:#5d7468;
-  --ac:#0f9d63;--ac2:#65a30d;--ac-ink:#fff;
-  --shadow:0 18px 44px rgba(15,60,40,.14);color-scheme:light;
-}
-html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;color:var(--tx);-webkit-font-smoothing:antialiased;
-  font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  background:var(--bg)}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);overflow:hidden;-webkit-font-smoothing:antialiased;
+  font:13px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 body::before{content:"";position:fixed;inset:0;z-index:-2;background:
-  radial-gradient(900px 600px at 85% -10%,rgba(52,211,153,.15),transparent 60%),
-  radial-gradient(700px 500px at -10% 30%,rgba(163,230,53,.08),transparent 60%),
-  radial-gradient(800px 600px at 50% 120%,rgba(45,212,191,.1),transparent 60%),var(--bg)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.32;
-  background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
-  background-size:44px 44px;
-  -webkit-mask-image:radial-gradient(820px 520px at 50% 0%,#000 25%,transparent 85%);
-  mask-image:radial-gradient(820px 520px at 50% 0%,#000 25%,transparent 85%)}
-:root[data-theme="light"] body::after{opacity:.55;
-  background-image:linear-gradient(rgba(10,40,25,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(10,40,25,.06) 1px,transparent 1px)}
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:12px clamp(16px,4vw,40px);background:var(--topbg);border-bottom:1px solid var(--bd);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;font-size:1.02rem}
-.logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:900;color:#052e22;
-  background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 6px 18px rgba(52,211,153,.35)}
-.badge{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);
-  border:1px solid var(--bd);border-radius:999px;padding:3px 9px;font-weight:600}
-.ghost{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:11px;cursor:pointer;
-  border:1px solid var(--bd);background:var(--card);color:var(--tx);transition:.18s}
-.ghost:hover{border-color:var(--bd-h);color:var(--ac)}
-.ghost svg{width:18px;height:18px}
-main{max-width:1080px;margin:0 auto;padding:clamp(26px,4vw,52px) clamp(16px,4vw,40px) 64px}
-.hero{margin-bottom:8px}
-h1{font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.04;margin:0 0 14px;font-weight:800;letter-spacing:-.025em}
-.grad{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--mut);margin:0 0 30px;max-width:62ch;font-size:1.03rem}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:36px}
-@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:18px 18px 16px;transition:.2s}
-.stat:hover{border-color:var(--bd-h);background:var(--card-h)}
-.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2));opacity:.9}
-.stat b{display:block;font-size:clamp(1.3rem,2.6vw,1.85rem);font-weight:800;letter-spacing:-.01em;
-  font-variant-numeric:tabular-nums;margin-bottom:2px;line-height:1.15}
-.stat span{color:var(--mut);font-size:.85rem}
-.sec{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font-size:1.18rem;font-weight:700;letter-spacing:-.01em}
-.sec small{color:var(--mut);font-weight:500;font-size:.84rem;letter-spacing:0}
-.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;align-items:stretch}
-@media(max-width:720px){.podium{grid-template-columns:1fr}}
-.pod{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--bd);
-  border-radius:var(--r);padding:18px;transition:.22s;overflow:hidden}
-.pod:hover{background:var(--card-h);transform:translateY(-3px)}
-.pod.first{border-color:var(--bd-h);box-shadow:0 0 0 1px rgba(52,211,153,.22),0 20px 50px rgba(52,211,153,.12);order:2}
-.pod.second{order:1}.pod.third{order:3}
-@media(max-width:720px){.pod.first,.pod.second,.pod.third{order:0}}
-.pod .rk{position:absolute;top:12px;right:14px;font-weight:800;font-size:.82rem;color:var(--mut);
-  border:1px solid var(--bd);border-radius:999px;padding:2px 9px;letter-spacing:.03em}
-.pod.first .rk{color:var(--ac);border-color:var(--bd-h)}
-.pod .ic{width:52px;height:52px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));margin-bottom:4px}
-.pod.first .ic{width:68px;height:68px}
-.pod .ic.ph{display:grid;place-items:center;border-radius:12px;font-weight:800;font-size:1.3rem;color:var(--tx);
-  background:linear-gradient(135deg,rgba(52,211,153,.28),rgba(163,230,53,.16));filter:none}
-.pod .nm{font-weight:700;font-size:1.02rem;line-height:1.25}
-.pod.first .nm{font-size:1.15rem}
-.pod .big{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-top:2px}
-.pod.first .big{font-size:1.55rem;color:var(--ac)}
-.pod .sm{color:var(--mut);font-size:.82rem}
-.pod .meter{height:5px;border-radius:999px;background:rgba(128,128,128,.16);overflow:hidden;margin-top:8px}
-.pod .meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
-.comp{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:18px 20px;margin-bottom:36px}
-.compbar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:rgba(128,128,128,.16);margin-bottom:14px}
-.compbar i{height:100%;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px}
-.legend span{display:inline-flex;align-items:center;gap:7px;color:var(--mut);font-size:.84rem}
-.legend b{color:var(--tx);font-weight:600}
-.legend i{width:9px;height:9px;border-radius:3px;flex:none}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
-.search{position:relative;flex:1 1 230px}
-.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;opacity:.45;pointer-events:none}
-.search input{width:100%;padding:12px 14px 12px 38px;border-radius:12px;border:1px solid var(--bd);background:var(--card);
-  color:var(--tx);font:inherit;outline:none;transition:.18s}
-.search input::placeholder{color:var(--mut)}
-.search input:focus{border-color:var(--bd-h);box-shadow:0 0 0 3px rgba(52,211,153,.16)}
-.seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px;gap:2px}
-.seg button{border:0;background:transparent;color:var(--mut);padding:8px 12px;border-radius:9px;font:inherit;font-size:.88rem;
-  cursor:pointer;transition:.15s;white-space:nowrap}
-.seg button:hover{color:var(--tx)}
-.seg button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--ac-ink);font-weight:700}
-.found{color:var(--mut);font-size:.84rem;margin:0 0 12px}
-.list{display:flex;flex-direction:column;gap:8px}
-.row{position:relative;display:grid;grid-template-columns:30px 36px 1fr auto;gap:0 12px;align-items:center;
-  padding:10px 16px 12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;cursor:pointer;
-  transition:transform .16s,border-color .16s,background .16s;overflow:hidden}
-.row:hover{background:var(--card-h);border-color:var(--bd-h);transform:translateY(-1px)}
-.row .rk{color:var(--mut);font-size:.82rem;font-variant-numeric:tabular-nums;text-align:right}
-.row .ic{width:34px;height:34px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
-.row .ic.ph{display:grid;place-items:center;border-radius:8px;font-weight:700;font-size:.9rem;color:var(--tx);
-  background:linear-gradient(135deg,rgba(52,211,153,.26),rgba(163,230,53,.14));filter:none}
-.row .mid{min-width:0}
-.row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .nm mark{background:rgba(52,211,153,.3);color:inherit;border-radius:4px;padding:0 1px}
-.row .meta{color:var(--mut);font-size:.8rem;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .cnt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.row .cnt small{display:block;color:var(--mut);font-weight:500;font-size:.76rem}
-.row .bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w,0%);background:linear-gradient(90deg,var(--ac),var(--ac2));
-  opacity:.8;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
-@keyframes grow{from{width:0}to{width:var(--w,0%)}}
-.empty{padding:34px 16px;text-align:center;color:var(--mut);border:1px dashed var(--bd);border-radius:14px}
-.note{color:var(--mut);font-size:.84rem;margin:18px 0 0}
-.foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--bd);color:var(--mut);font-size:.8rem;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
-.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.62);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
-.modal.open{opacity:1;pointer-events:auto}
-.box{width:min(430px,100%);background:var(--panel);border:1px solid var(--bd);border-radius:22px;padding:24px;
-  box-shadow:var(--shadow);position:relative;transform:translateY(12px) scale(.97);transition:transform .22s}
-.modal.open .box{transform:none}
-.box .x{position:absolute;top:12px;right:12px}
-.mh{display:flex;align-items:center;gap:16px;margin-bottom:18px;padding-right:28px}
-.mh .ic{width:64px;height:64px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));flex:none}
-.mh .ic.ph{display:grid;place-items:center;border-radius:14px;font-weight:800;font-size:1.5rem;
-  background:linear-gradient(135deg,rgba(52,211,153,.3),rgba(163,230,53,.16));filter:none}
-.mh h3{margin:0 0 4px;font-size:1.22rem;line-height:1.2}
-.mh .c{color:var(--ac);font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
-.kv{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--bd);font-size:.94rem}
+  radial-gradient(1100px 620px at 70% -10%,rgba(255,138,61,.06),transparent 60%),
+  radial-gradient(900px 620px at -10% 105%,rgba(91,214,230,.05),transparent 60%),
+  linear-gradient(180deg,#0b0e10,#080a0c)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:36px 36px;
+  -webkit-mask-image:radial-gradient(900px 520px at 50% 20%,#000,transparent 90%);
+  mask-image:radial-gradient(900px 520px at 50% 20%,#000,transparent 90%)}
+.mono{font-family:var(--mono)}
+.app{height:100vh;display:flex;flex-direction:column;padding:10px;gap:10px}
+.hud{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 14px;
+  background:var(--pan);border:1px solid var(--bd);border-radius:12px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.mark{width:26px;height:26px;flex:none;border-radius:7px;display:grid;place-items:center;color:#1a0e05;font-size:12px;
+  background:linear-gradient(135deg,var(--or),var(--or2));box-shadow:0 0 18px rgba(255,138,61,.45)}
+.name{font:800 15px/1 var(--mono);letter-spacing:.16em}
+.tag{font:600 9.5px/1 var(--mono);letter-spacing:.16em;color:var(--dim);border-left:1px solid var(--bd2);padding-left:9px;white-space:nowrap}
+.chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--bd);border-radius:7px;background:var(--pan2);
+  font:600 10px/1 var(--mono);letter-spacing:.1em;color:var(--mut);text-transform:uppercase;white-space:nowrap}
+.chip b{color:var(--tx);font-weight:700;letter-spacing:.04em}
+.chip.sm{padding:4px 7px;font-size:9.5px}
+.led{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.clock{color:var(--tx)}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr) 326px;gap:10px}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.panel{background:var(--pan);border:1px solid var(--bd);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ph{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:32px;padding:0 11px;border-bottom:1px solid var(--bd);
+  font:600 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.ph-t{display:inline-flex;align-items:center;gap:7px}
+.ph-t i{width:5px;height:5px;border-radius:50%;background:var(--or);box-shadow:0 0 8px rgba(255,138,61,.85);flex:none}
+.ph-r{color:var(--dim);font-weight:600;white-space:nowrap}
+.list-panel{flex:1}
+.search{flex:none;position:relative;padding:8px 9px;border-bottom:1px solid var(--bd)}
+.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:13px;height:13px;opacity:.4;pointer-events:none}
+.search input{width:100%;padding:7px 9px 7px 28px;background:rgba(0,0,0,.28);border:1px solid var(--bd);border-radius:7px;color:var(--tx);
+  font:12px var(--mono);outline:none;transition:.15s}
+.search input::placeholder{color:var(--dim)}
+.search input:focus{border-color:rgba(255,138,61,.55);box-shadow:0 0 0 2px rgba(255,138,61,.12)}
+.items{flex:1;min-height:0;overflow:auto;padding:4px 0}
+.it{display:grid;grid-template-columns:26px 24px minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:6px 10px 6px 9px;
+  border-left:2px solid transparent;cursor:pointer;transition:background .12s,border-color .12s}
+.it:hover{background:rgba(255,255,255,.035)}
+.it.on{background:var(--or-dim);border-left-color:var(--or)}
+.it-rk{font:600 9.5px var(--mono);color:var(--dim);letter-spacing:.04em;text-align:right}
+.it.on .it-rk{color:var(--or)}
+.it-ic{width:22px;height:22px;image-rendering:pixelated;object-fit:contain;flex:none}
+.it-ic.ph{display:grid;place-items:center;border-radius:5px;font:700 10px var(--mono);color:var(--mut);background:rgba(255,255,255,.07)}
+.it-mid{min-width:0}
+.it-nm{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it-sub{font:9.5px var(--mono);color:var(--dim);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.it-val{text-align:right;font:700 12px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.it-val small{display:block;font-weight:500;font-size:9.5px;color:var(--dim)}
+.it.on .it-val small{color:var(--or2)}
+.empty{padding:26px 12px;text-align:center;color:var(--dim);font:600 10px var(--mono);letter-spacing:.1em}
+.scene-panel{flex:1;min-height:0;position:relative;overflow:hidden;border:1px solid var(--bd);border-radius:var(--r);
+  background:radial-gradient(120% 90% at 50% 40%,#10161a 0%,#0b0f12 55%,#080b0d 100%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#scene.drag{cursor:grabbing}
+.ov{position:absolute;display:flex;gap:6px;pointer-events:none;z-index:2}
+.ov-tl{top:11px;left:13px;flex-direction:column;gap:3px}
+.ov-k{font:600 9.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.ov-v{font:700 12px var(--mono);letter-spacing:.08em;color:var(--tx)}
+.ov-tr{top:11px;right:13px}
+.ov-bl{bottom:11px;left:13px}
+.hint{font:500 9.5px var(--mono);letter-spacing:.08em;color:var(--dim)}
+.ov-br{bottom:11px;right:13px;text-align:right;font:600 10.5px var(--mono);letter-spacing:.04em;color:var(--or2);max-width:60%}
+.ctrl{flex:none}
+.ctrl-row{display:flex;align-items:center;gap:10px;padding:9px 10px;flex-wrap:wrap}
+.tiles{display:flex;gap:6px;flex:1 1 auto;flex-wrap:wrap}
+.tile{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:7px 11px;min-width:96px;border:1px solid var(--bd);
+  border-radius:8px;background:rgba(0,0,0,.22);color:var(--mut);cursor:pointer;font:inherit;text-align:left;transition:.15s}
+.tile span{font:600 8.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.tile b{font:600 11.5px var(--mono);letter-spacing:.02em;color:var(--tx);white-space:nowrap}
+.tile:hover{border-color:var(--bd2);background:rgba(255,255,255,.03)}
+.tile.on{border-color:rgba(255,138,61,.65);background:rgba(255,138,61,.12);box-shadow:0 0 0 1px rgba(255,138,61,.25),inset 0 0 22px rgba(255,138,61,.08)}
+.tile.on span{color:var(--or2)}
+.tile.on b{color:#fff}
+.sel-mini{flex:0 1 236px;min-width:170px;border-left:1px solid var(--bd);padding-left:12px}
+.sel-mini .k{font:600 8.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.sel-mini .v{font:700 13px var(--mono);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-mini .v small{color:var(--or2);font-weight:600}
+.col.right{overflow:auto;padding-right:2px}
+.col.right>.panel{flex:none}
+.tele-chart{padding:10px 10px 2px}
+#cumChart{display:block;width:100%;height:104px}
+.tele-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bd);border-top:1px solid var(--bd);border-radius:0 0 9px 9px;overflow:hidden}
+.tele-stats div{background:#111619;padding:8px 11px}
+.tele-stats span{display:block;font:600 8.5px var(--mono);letter-spacing:.14em;color:var(--dim);margin-bottom:2px}
+.tele-stats b{font:700 12.5px var(--mono);font-variant-numeric:tabular-nums}
+.i-head{display:flex;align-items:center;gap:12px;padding:12px 12px 6px}
+.i-ic{width:52px;height:52px;flex:none;display:grid;place-items:center}
+.i-ic img{width:52px;height:52px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.i-ic.ph{border-radius:10px;font:800 20px var(--mono);color:var(--or2);background:rgba(255,138,61,.12);border:1px solid rgba(255,138,61,.3);width:52px;height:52px}
+.i-name{min-width:0}
+#i-name{font-weight:700;font-size:14.5px;line-height:1.25}
+.i-sub{font:10.5px var(--mono);color:var(--mut);margin-top:3px}
+.i-rows{padding:2px 12px 4px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.05);font-size:12px}
 .kv span{color:var(--mut)}
-.kv b{font-variant-numeric:tabular-nums}
-.mbar{height:6px;border-radius:999px;background:rgba(128,128,128,.16);overflow:hidden;margin-top:14px}
-.mbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.kv b{font:700 12px var(--mono);font-variant-numeric:tabular-nums}
+.i-bar{height:4px;margin:8px 12px 12px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.i-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--or),var(--or2));transition:width .45s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 10px rgba(255,138,61,.6)}
+.stack{display:flex;height:10px;margin:11px 12px 9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06)}
+.stack i{height:100%}
+.legend{display:flex;flex-direction:column;gap:4px;padding:0 12px 12px}
+.legend span{display:flex;align-items:center;gap:7px;font:10.5px var(--mono);color:var(--mut)}
+.legend i{width:7px;height:7px;border-radius:2px;flex:none}
+.legend b{color:var(--tx);font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker{flex:none;display:flex;align-items:center;gap:16px;height:32px;padding:0 12px;background:var(--pan);border:1px solid var(--bd);
+  border-radius:12px;overflow:hidden;white-space:nowrap;font:10px var(--mono);letter-spacing:.08em;color:var(--dim)}
+.ticker span{display:inline-flex;gap:6px;flex:none}
+.ticker b{color:var(--mut);font-weight:600}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(255,255,255,.2)}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
+@media(max-width:1180px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .col.right{overflow:visible}
+  .list-panel{height:380px;flex:none}
+  .scene-panel{height:460px;flex:none}
+  .tag{display:none}
+}
+@media(max-width:600px){
+  .hide-sm{display:none}
+  .tile{min-width:0;flex:1 1 40%}
+  .sel-mini{border-left:0;padding-left:0;flex-basis:100%}
+  .ticker span:nth-child(n+5){display:none}
+  .ov-br{display:none}
+}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><span class="logo">С</span> СТЕШ <span class="badge">ресурсы</span></div>
-  <button class="ghost" id="theme" aria-label="Переключить тему" title="Тема">
-    <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
-  </button>
-</header>
-<main>
-  <section class="hero">
-    <h1>Ресурсы <span class="grad">стеша</span></h1>
-    <p class="sub">Полный подсчёт запасов. Шалкер = 1 728 шт., дабл-сундук = 54 шалкера. Кликни по предмету — покажу детали.</p>
-    <div class="stats" id="stats"></div>
-  </section>
-
-  <h2 class="sec">Самые большие запасы <small>топ-3</small></h2>
-  <section class="podium" id="podium"></section>
-
-  <h2 class="sec">Состав стеша <small>доля предметов в общем количестве</small></h2>
-  <section class="comp">
-    <div class="compbar" id="compbar"></div>
-    <div class="legend" id="legend"></div>
-  </section>
-
-  <h2 class="sec">Все ресурсы <small id="total-label"></small></h2>
-  <div class="tools">
-    <div class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Поиск предмета…  ( / )" autocomplete="off">
+<div class="app">
+  <header class="hud">
+    <div class="brand">
+      <span class="mark">◆</span>
+      <span class="name">СТЕШ</span>
+      <span class="tag">RESOURCE DIGITAL TWIN</span>
     </div>
-    <div class="seg" id="seg" role="group" aria-label="Сортировка">
-      <button data-k="c" class="on">По количеству</button>
-      <button data-k="d">По дабл-сундукам</button>
-      <button data-k="n">А–Я</button>
+    <div class="chips">
+      <span class="chip"><i class="led"></i>LIVE</span>
+      <span class="chip hide-sm">POS <b id="chipPos"></b></span>
+      <span class="chip hide-sm">TOTAL <b id="chipTotal"></b></span>
+      <span class="chip clock" id="clock">--:--:--</span>
     </div>
-  </div>
-  <p class="found" id="found"></p>
-  <section class="list" id="list"></section>
-  <p class="note">Показаны все позиции от 500 шт. — более мелкие в список не вошли.</p>
-  <footer class="foot"><span>Стеш · ресурсы</span><span>Шалкер = 1 728 шт. · Дабл-сундук = 54 шалкера</span></footer>
-</main>
+  </header>
 
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-  <div class="box">
-    <button class="ghost x" id="mclose" aria-label="Закрыть">✕</button>
-    <div class="mh"><div id="mic"></div><div><h3 id="mtitle"></h3><div class="c" id="mcount"></div></div></div>
-    <div class="kv"><span>Шалкеров</span><b id="msh"></b></div>
-    <div class="kv"><span>Дабл-сундуков</span><b id="md"></b></div>
-    <div class="kv"><span>Доля в стеше</span><b id="mpct"></b></div>
-    <div class="mbar"><i id="mbar"></i></div>
-  </div>
+  <main class="grid">
+    <aside class="col left">
+      <section class="panel list-panel">
+        <div class="ph"><span class="ph-t"><i></i>Ресурсы</span><span class="ph-r" id="found"></span></div>
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Поиск ресурса…  ( / )" autocomplete="off">
+        </div>
+        <div class="items" id="list"></div>
+      </section>
+    </aside>
+
+    <section class="col center">
+      <div class="scene-panel">
+        <canvas id="scene" aria-label="Сцена склада"></canvas>
+        <div class="ov ov-tl"><span class="ov-k">Склад · Цифровой двойник</span><span class="ov-v" id="scene-title"></span></div>
+        <div class="ov ov-tr"><span class="chip sm"><i class="led"></i>SYNC</span><span class="chip sm">CRATES <b id="scene-n">0</b></span></div>
+        <div class="ov ov-bl"><span class="hint">Потяни — вращение · Клик — выбрать</span></div>
+        <div class="ov ov-br" id="scene-hover"></div>
+      </div>
+      <section class="panel ctrl">
+        <div class="ph"><span class="ph-t"><i></i>Управление</span><span class="ph-r">MODE</span></div>
+        <div class="ctrl-row">
+          <div class="tiles" id="seg">
+            <button class="tile on" data-k="c"><span>Сортировка</span><b>По количеству</b></button>
+            <button class="tile" data-k="d"><span>Сортировка</span><b>По дабл-сундукам</b></button>
+            <button class="tile" data-k="n"><span>Сортировка</span><b>А–Я</b></button>
+            <button class="tile" id="dirBtn"><span>Направление</span><b id="dirTxt">По убыванию ↓</b></button>
+          </div>
+          <div class="sel-mini"><div class="k">Выбрано</div><div class="v" id="selMini"></div></div>
+        </div>
+      </section>
+    </section>
+
+    <aside class="col right">
+      <section class="panel">
+        <div class="ph"><span class="ph-t"><i></i>Телеметрия</span><span class="ph-r">КУМУЛЯТИВНАЯ ДОЛЯ</span></div>
+        <div class="tele-chart"><svg id="cumChart" viewBox="0 0 300 104" preserveAspectRatio="none"></svg></div>
+        <div class="tele-stats">
+          <div><span>ТОП-10 ДОЛЯ</span><b id="ts-top10"></b></div>
+          <div><span>СРЕДНЕЕ</span><b id="ts-avg"></b></div>
+          <div><span>МЕДИАНА</span><b id="ts-med"></b></div>
+          <div><span>МИН</span><b id="ts-min"></b></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="ph"><span class="ph-t"><i></i>Инспектор</span><span class="ph-r" id="i-rank">#1</span></div>
+        <div class="i-head">
+          <div class="i-ic" id="i-ic"></div>
+          <div class="i-name"><div id="i-name"></div><div class="i-sub" id="i-sub"></div></div>
+        </div>
+        <div class="i-rows">
+          <div class="kv"><span>Количество</span><b id="i-c"></b></div>
+          <div class="kv"><span>Шалкеров</span><b id="i-sh"></b></div>
+          <div class="kv"><span>Дабл-сундуков</span><b id="i-d"></b></div>
+          <div class="kv"><span>Доля стеша</span><b id="i-pct"></b></div>
+        </div>
+        <div class="i-bar"><i id="i-bar"></i></div>
+      </section>
+      <section class="panel">
+        <div class="ph"><span class="ph-t"><i></i>Состав стеша</span><span class="ph-r">ТОП-6 + ОСТАЛЬНЫЕ</span></div>
+        <div class="stack" id="stack"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="ticker" id="ticker"></footer>
 </div>
 
 <script>
 const ITEMS=[["Динамит",18501611,10706.95,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEWOjo7qQxjbLxpWVlaRLRGxFScRER49pa71AAAAbklEQVR42iXMsQ3DMAwF0V9IrgkKUM8NHMjSAuYGAV3bVsL9Rwgc4rWHg3AA5QDaaMzkCbYfam4KqRdLjea79jOD2uqeRoLp22c7FMLD/b4Y1E6f/2ary1za04y9f55PkdvLi0Gdesklg1KAafgBYeAXnmoGTgcAAAAASUVORK5CYII="],["Эндер-сундук",16713831,9672.36,""],["Кварцевый блок",14380303,8321.93,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEXy7+3u6ubu5t7q4tri3tDd2csPbMi3AAAAXklEQVR42i3BQRXCUBRDwftOsyfBATjAv5eeYqApBvhsmBF/mgfhe2yaMesgimnHiBJ/PKrNFRBr50k3rTIFxMQt0uS2A9Y6T7h7BCTwFsTXqjRJC1amZbz0yrog/AC3SiHCsw1aXQAAAABJRU5ErkJggg=="],["Лёд",11390092,6591.49,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEXI3P+81P+hw/+Suf6Ms/6Grv2h2aRBAAAABnRSTlO+vr6+vr6FYzTvAAAAZElEQVR42gWAARVCIQxF3/kRSKAsgdxRwI0CsvWv4lHfj5HT1Ew87KiAXN4iyIgsebh3JUr8dDBV5E4m6gxiDVcFO9+2FdC/hxZr92KXlp1r+NWkCxI93oEHstOYx0u7GeR3/AFJ3BzlwCBerwAAAABJRU5ErkJggg=="],["Кирпичи",10307441,5964.95,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEV8RTaplI2ihn3GaFGxYk2LbmebVkOPUD9zPzGgdN/HAAAAbklEQVR42k2OQRLEIAzDRCBO/v/iHaelszkgLrLNOcq99zlH4RepgpKGkqB7dVfRHV1AZqzIzIyHWNf4w4TRCcpHQAlwDg4KPv/5LNzvHRq+O0o+hmDPOr1w7O2/e9Dbvx8GSPrPoQH7l3x+DNYPOiAEBGQstBIAAAAASUVORK5CYII="],["Плотный лёд",10142306,5869.39,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEXI3P+81P+hw/+Suf6Frfh8pfReFhTfAAAAaklEQVR42hXLURWEMAwEwH1IOAc0RQDZYIBsFLTxb+Ue8z/odIs1Lmz+xHc28r5yqhucPUotMDqaSQSjFt0gKskhtF5Lt8JOe3R+nax1VMM8+n72hlstq50Y0YpOYmgrI4kppQdPSORIP/5Llx0+IzbRVQAAAABJRU5ErkJggg=="],["Зачарованное золотое яблоко",9932242,5747.83,""],["Маяк",8710781,5040.96,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEX////u///W//7E//7M7PCc8u1v49xJ1cwry8ArubCw6MYmAAAAY0lEQVR42mOAA86ZMzs6OmZOYeCc0dFe0dEJZHSUl5WXd0xh4GgvT0srr2gBMsqCTdOBDM72VCPlMBCjPFlRyCwdKFUGYpQDFUOkEIph2sEGlqeXd4AYICtADJClM4GWukABAJACLvlnO3vrAAAAAElFTkSuQmCC"],["Пузырёк опыта",7469663,4322.72,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAt0lEQVQ4y2NgoCX4+r///40nUWBMluZAG+b/uopMYJokQ2CaYRhkCAgTbQhIIUUGwAwBaboANYzkcIB5Ywc5BiBrLtpg9n8VKYYgaz75f+L/yA3hYEOIcglIM8jfW4GKTgPZIM2WE3zghhwgZAiy7UeAbJBm9VJrMA0yYCc0YHEaAIs+mN+RDTjwf+r/7aQagOyFE0AX7SJkADZDQBgUmDuI0YwtJcJSIQiDwoiklAjCIE0wjE0dAJs0FKvHezfcAAAAAElFTkSuQmCC"],["Гравий",7004682,4053.64,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEWwrq6xoqKXl5eWjo6JgX6Bf39ya2lkW1tYVrIwAAAAe0lEQVR42g3GwRECIQwF0D/MWIENODtk7YC7DOFulqQANFCAsvXrOz18Uxd3MZBptVUydNZCbf+HueveFO9ncp3CWK+zUCBD/Wjo8VRsHKkNjYjkra6bo41gxMbwHKcY36ExXwaLwVjlkTZBmdIONULmMo4yM/zqyuz+A5MJJSnE6Mt8AAAAAElFTkSuQmCC"],["Кристалл Энда",6123834,3543.89,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEUAAAD5/f7cx+az2N3Pst2cvcG+ldSVTbviBifOBiRfJ323BSAEcNtzAAAAAXRSTlMAQObYZgAAAGxJREFUeNpjQABDQRAQYGAAogIGhgAQg10dwlhVpla1AMRYnuaWvsAAyChLaUkrADLE0zy2uGUBpcyUOjJb3BcwMISnuaW5VQWA1XSmFxiAdJW5lYN1rSp3rwIzGLiqGBiADFFj41BjYwO4IwAm7huJAJs/qwAAAABJRU5ErkJggg=="],["Терракота",5230195,3026.73,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEWbYEWYX0WcXUGWXUOUW0OABTZsAAAAaElEQVR42g3EwQGDIBREwSdaAMu3AJAUEFwLSMT+a0rmMISH7n8U6G++we7pUG2ovHKyB6y2KwkrvMtGec3QLhz2M4eoWzoqGUIeI7wgWCeLuNspjrwR12PZJ5nUPQuo24U+sD9JYf0AMQYOz6sXRegAAAAASUVORK5CYII="],["Панцирь шалкера",4738654,2742.28,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAACrhKqXaZePY4+EUolsSGtSNGBDJlB0NhDwAAAAAXRSTlMAQObYZgAAAF9JREFUeNpjQAFpCWCKLU1QDEwnCiqpgoQShZSUlMKBjBQQQ7UAyHAE0qFARpKLkGooiJGi4hYabApkpBW5BZunAhnpbOZhBSAGO5t5OAOIwcAWHs5QzgBlQEB6AbILAFq9E+EDXxcDAAAAAElFTkSuQmCC"],["Призмарин",4202496,2432,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAABABAMAAADhU+qlAAAAMFBMVEWby795t6t5s7d5t5RepJZepI5enqRehaROhqNoc5ZGiXRGepVBgWosh1VZZYkmekux6woXAAAB8klEQVR42g3GPYiycAAH4N9fl/f7TRARp6NF3IJwFO7ASRwODkfxbhHB5bhFXKSWCFqiRVokwSkcriWElguapCEQx/BoCZc4iEbpeqYHGtHSVvLBQNdmv4iwYbFZE+1B/5MAOasmM3YLRp+rOaPNwGrsNtEgYBPrsbAmKfR83iIb4R4aWKLOdYJ7NmY1bFXEaq7O2DhHqpMkVmcEwgeTCilRoa7VNQT2ljmrk4ckxba10XJVB0zarDrlVxeWuftLKxcZlzNtPln/S6CRjXInX9G19kbTNXeQTflamlBwKaxCOdMVrGbfoS/KI0zItLG3aDzKhWziaqAwGmMnFw0qiy4LY0dD+epWSkUbMM7GGYp8y1626KeywrVzMRvDAnzKj+7CzzYCf/yTko4ijgfKfwv+hUAteuFYPKEdTL267Y8h+uIp9CHhOAkm0oGKENTTO+oovcKHSHnTgMKrOBF9nDxMvNobi5MaUUCFE29MQfpsR1JEefAO3gGSeMtUDKi3MMLp7ujXXgA4xBm1Bu8MXKf3g/BLDssFcV7c3wMg4+xBj1uBcYd2xjg9cA63Gjjgsey7fX5BRnCzYYss+Wc44Ig9dAmeuT7nYGWjb2d2j+tnGLlk0Ld7BPw7M+JHxIa9sBfguVuGnEteBiOsWksns118A5XT0GCLoB2cAAAAAElFTkSuQmCC"],["Тёмный призмарин",4195910,2428.19,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEU7gmg/bVw4YlE0VkgxUEEnPjbGGPxZAAAAYklEQVR42i2NsQ3DMBADaeTTy6YGiBD/ACm4gbiB9p8llmUc2BF3KLFHucCmBeiv2Gl49O7hgV+86h44gSz5UXuDOkTzhIfXZzra7clNmKPoVg/Bfb3QokzqbOXToph3a/EH6w4S7a/HaWkAAAAASUVORK5CYII="],["Призмариновые кирпичи",4195456,2427.93,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEWVz8eCxbxuua5ar6RhpZpSmYNGiXRBgWriEtp4AAAAfElEQVR42gVAsQ3CQAw83wDk/AvkEyQaGqKIhopVWYENKKhhAyJoETgMgCNWgIJt+Or7/W/diYA+MJ9ZrUgZlbl6FKSSkyGOyjsddqhG0c1OV6kyYqv3kBODZ8/LDZQsTNERalxisMEsfyKJcHz/jbGUFn0ZWg67cSztqAXsBCaFMdvwgwAAAABJRU5ErkJggg=="],["Блок слизи",4073372,2357.28,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAD1BMVEV7zmp7ymJzwmJitkpaqkNwFwlyAAAABXRSTlO0tLS0tDvOO00AAABeSURBVHjaBcCBbcMwEATB2Vf6rzjgGZ2eMnp23YOz4P5r1cRW252qbRPupiy5w74gthscbOhNHK2jYA4CiE5jcbPVNw1iq2MD0+Ge3jgxb/WZxZjd32wzA3SvyKD5AUDRPSx6JPz2AAAAAElFTkSuQmCC"],["Булыжник",3634143,2103.09,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEW1tbWmpqaIh4hubW1hYWFSUlLm8qFQAAAAcUlEQVR42gVAARGDMAz8MAMjh4CSLwIWIgDSIGAD/1p2iPk5pTfFOW3QLR3nGrrGQxSLTL1wp2TJ3PF6W/yaOjSV9eEB2y3a4omQPSerG4f6biMXkP0a8X2DMdpytQkuIWuY49CuziJmclhoIcsjUvgH41gVHD61kt4AAAAASUVORK5CYII="],["Дёрн",3555953,2057.84,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAA8UlEQVR42gUAWW+CMPj7yXuZ0ylHOWwpR6EFC0ERh8gh+ELGEl9mwh8zEC9iv2eaVxwodpoPHxKvlJmeGVp3E4uHXah8xXJIGMbndsRf+gwrm8ooU7hm+pK5jQI/5mgODzI8P/XmrhIfsnR9Q4ckxwkx1ySIQT3WITepZuHfIWokA4ZPbri7WnLEiJVaB00+9wMaj1NvcFsUKkjjz/fSXscR74KJIcgLWRtzIF6bxmREMrDGfSUt7kjubSdNofCUiGaR/U0jqpzrjQTUrriSoeUi2rwk7QOqy2s73WOhJgnuTu4G7ANxrmksgv9dZ4WkeAPz+JNw8txdwAAAAABJRU5ErkJggg=="],["Губка",3550931,2054.94,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEXh41HNzkrBvE63rE+djzm0uI/hAAAAZ0lEQVR42gVAARGEMAxLwUATEEDLBDxjBtbhX9MfeNYhDcel0GIjnnblh0zMUCSeAxUmY5ywCGdpA4vseokr36Avx3OMDFCIvXKSCWV3rq3QQvAegdaN0k9ItjbFAbe8y/TB97KsvP8ywg8M0kq5gQAAAABJRU5ErkJggg=="],["Камень",3418490,1978.29,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAZElEQVR42jWNsQ0AMQjEGJcB3HsEr/xSkncBOgkfUyXIguoo4mEXGdkFFvBdlGmpwKCAWIWOeYFladCK4n2BXZZn6vR3dsXRfLnKWfFoXmtUrX81AiboaZ9u4I1G8KdqPICl6AdyLn2NfcJFIAAAAABJRU5ErkJggg=="],["Блок незерского нароста",3361077,1945.07,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEWsICCUGBh7AABqBABaAACyBJICAAAAYUlEQVR42gWAgQ3CQAwDDSyAEAPQiyfIZ4DW3/1nQoJpTIn1dk1Ki8bko43nMk+dOL26dPG4YVsDm5+jylQfg3yn4EaG9alEmz0vdymeXqtO8W2zjcqdChEm5B1x1kWO/AEG8hYB4ypn/gAAAABJRU5ErkJggg=="],["Земля",3243149,1876.82,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEW5hVyHh4eWbEpsbGx0WER5VTpZPSnqDkA3AAAAbklEQVR42hXLwQnDQAwEwOVA7uDyNgq6AtJD/mLD6m0Muv5LCJ7/YES6OhNsvjLGhpXJtA1vW+nMQJy31o+Ncu4uJUwzDSQE13I5giyGGuxqCQTTxnX4RPDkJ+5ChZskgPp6HemIqwp8+ojp8voDZ2EdYwBe7AYAAAAASUVORK5CYII="],["Пурпур",3151657,1823.88,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEXHqMe6lbqyhrKse6ykcqOdb5yQZZD/TDgUAAAAWUlEQVR42iXM0QnCUBQE0dmr5NdZkXSoVduC8KwgEjwFHIJ7ypa7XD5ynRAQZwW/yICFOLbYMJEjkTyXOVgFu8Xs5/N4n8+SBWHS3JI4pYAOwVUYMCJ58fcDNuQONofdg70AAAAASUVORK5CYII="],["Стержень Энда",2606652,1508.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZklEQVQ4y2P49ujsf2TMQCr49gqo8RUlBnx6BjagODX1f1dzLRiD2EQb8P/bs/8gDNK4ad1KMAaxSTMACMg3AAoG3gBQwCFjEsLgG9gABnIBLBYG2IBPVykw4B0kKQ+cAWRnImoBAA6JwB3udrQFAAAAAElFTkSuQmCC"],["Железный блок",2478918,1434.56,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEXy8vLs7Ozq6urm5ubg4ODc3NzW1tbRz8/BwcG5ubmxsLCiWbjLAAAAUklEQVR42mOoaC8vL6/oaGdoYGAQFDI2tmBoNgYDS4aloaGhLm5pWSApRkGgCIqUi0saSIpRUNAYXSo0xAWmSxhNKgRiIFgGWaqjo6NzxsyZMwEQ+CRmFxowEQAAAABJRU5ErkJggg=="],["Магма",2461987,1424.76,""],["Сундук",2386723,1381.21,""],["Стекло",2374518,1374.14,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWklEQVQ4y2O48Orlf3Lxigs3/zOAGA0NDQzkYKwGkGJg9brtqAaQ6hoUA0DOIdULGC4gFXcfPEuZAQPvguFiADnxD7OULBcgqyfbBSiZCUSAMMg0GE0MhukDAIj/+eJKhLbdAAAAAElFTkSuQmCC"],["Дубовое бревно",2361679,1366.71,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEWYeEmRcUJ0WjZfSitMPSY4Kxj0FtFUAAAAaklEQVR42hXGQRHDMAwEQI1VBJINwLoTgLgEaiHohD+YOPtaoaXl3BBqas6C5DeVPBkgkOXSkVDQxKpT+8kqX2ZvbrvCYcJ/XHA3iV8sdLslJhI84UnLVvIJH5qxpJXRGSG2Y5D7TXXGxgPEiBE7ybf/RAAAAABJRU5ErkJggg=="],["Золотая морковь",2335586,1351.61,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEUAAAD+/+bq7lfsy0XbohOyZBFxUAhXPQZTKQZUEgkwFgBLt1TOAAAAAXRSTlMAQObYZgAAAFlJREFUeNpjQAZs6TBWWQOYyZ5R1p7BAAIVGWUFYMZkj/YVIJrVSGVWewOIoajsuQIkFCJoEtkBkgpSdpnFAZJxMolkYAAxTDwngBnBriAapHYmAwTMZEAFAJlSErZLjEerAAAAAElFTkSuQmCC"],["Алмазный блок",2318686,1341.83,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEX////V//ae/utw+/Bl9eNL7eY94OUVwsYOur1j/GYQAAAAeklEQVR42hXLsRHCMBAEwPsf5dw5JxB0QAfMQAnUSStEhIALsF8iBj3D5msXKIz5Lp/rLmza3kueFuzrAkfOhnjRp6C4GhzNlE8dS4DxdcFhYK9oLloaMhxgYw642+jATcX42G/Gvw+X5hpuvTLE5nlQNq29TOycFOcf/6MxqUgMRiYAAAAASUVORK5CYII="],["Изумрудный блок",2314619,1339.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEWC9q1B84QX3WIXxUQarjUcmCkR/ex7AAAAaklEQVR42iXJyxXCMAxE0SGH7G2OXUCEstcvDQTTAfTfCop5q6sR/F9AgFKWrUPyfHl0qOJG1HK5pmhrQlDvvENFKjU+oCplQlQpIvKVGHzhlIdxO2DnyBIqi3vlHTZmHWZPI99WvL+zzw+IFhXpkE2SQAAAAABJRU5ErkJggg=="],["Золотой блок",2313073,1338.58,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEX+/73//ZD/7E/+4Ej/2D71zCf5vSPTljLMjidMMDrkAAAAeklEQVR42hXLsRHCMBAEwPsf5dw5JxB0QAfMQAnUSStEhIALsF8iBj3D5msXKIz5Lp/rLmza3kueFuzrAkfOhnjRp6C4GhzNlE8dS4DxdcFhYK9oLloaMhxgYw642+jATcX42G/Gvw+X5hpuvTLE5nlQNq29TOycFOcf/6MxqUgMRiYAAAAASUVORK5CYII="],["Фейерверк",2104529,1217.9,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAAD09PSyzNHWKiq5KSmZKSmEGxttFxctFAkSwe/YAAAAAXRSTlMAQObYZgAAADhJREFUeNpjwA4coDSrOZQREl4AYbiEJkAYTGpQKUZXKIPFCcYQgjIYRbGo6YAwmjigQhwNSBYDAHlGBZsPpMoSAAAAAElFTkSuQmCC"],["Замшелые каменные кирпичи",1622677,939.05,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEWcmZyLiYt6j1V/f39zhVJ4dnhqbWpieUFjY2NabUFaWVpSXTmkhAt0AAAAmUlEQVR42mMQKHFSKVAS0WZgllRRFzY2r2RgtHR3N3acXMXAHDzR1dDUdBYDa2lwsblzmBWD6HTT0JLKydEMYTNTM8tnhloydKzuWLV6944OBiUHBikBBhYlhkJBYStGQ0ERBmFD4yjmwMBiBkNh8yxWU+OJDMbG4VEiysKhDKGp5VFCpsGmDGkzS60ip6aGMXTv3gE0p2M3ADw2J+CeoymwAAAAAElFTkSuQmCC"],["Потрескавшиеся каменные кирпичи",1621848,938.57,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEWcmZyLiYt/f394dnhqbWpjY2NaWVo/4AZ+AAAAfElEQVR42gVAMQ6CMBR9NnEXKsz+DzJLC921pAcoeewa2/sfgSDjhQeaHh/NzSwywdDJqHnCevupcg8wrnNuHRKs92M7HwHLFrcY0wFW1kISuNpDvgD0rsnuImgkh3VuM1RLMe1ToeOlN9o5+LcGO/Qe2+KnJaY/SNZK8gSZ1hj/TyHf7gAAAABJRU5ErkJggg=="],["Андезит",1611217,932.42,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEWoqpqcnJyKio5/f390dHRoaGiVw0gLAAAAb0lEQVR42gVACxHDIAx9VEETZoCXVgAhAigfAb3b/FvZIR7Gmy1QD5fjnhWLsmfVBtmjnGoXPOVGxgOaafyGwmuKN5HI3F2NBVwfLVYPXFpadCXosbuw4cuZshtRVIzhFxLJk6uB9xQzTxhh7i72B5/VE568GfX/AAAAAElFTkSuQmCC"],["Диорит",1601654,926.88,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEXp6enOzs++v8GkoqKLi4t7e3uHPalNAAAAcUlEQVR42gWAyxGDIBBAH58CEClgxzV3WPBuJKkg9F9LhtmlHyHD9fTHJ3cSJS4lG4Gz+qEVmfkWrYEklMPE8JrCm/KjnWaJMNFL2XSrLIZES4WWv0+W+IK4tn5Poe5OXFdjWJ7OibJ/GMmPRhBK2yd/hHEP7nIAWagAAAAASUVORK5CYII="],["Гранит",1597548,924.51,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEXjwK/Jl4G0m5G0iHepd2Sfa1iSYlF/VkZfQDRNNSz2zedeAAAAfElEQVR42gVAyw2CQBScm5VIByYW8IAzn9m3RzWw6H1npQBIbEBs1+A8K/B7GRG2Ti4viAyTTnFADLyOTSGKL59HnRzMje+pFzS2dGvecJ5fqylhmN3aQsEm5XbwEVbtunPNsFj7j/nAUUQtvCGYnsVmorNlC9YLxipJzH8KCi7lmqTpEAAAAABJRU5ErkJggg=="],["Песок душ",1549748,896.84,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEV5YVJqUkRbRThJNyxCMSc1KSLA3kmkAAAAd0lEQVR42gVAMRKEIAxcHa93gtcLgf4IoVfRB0DG/3/lBjENtqd7UNzn+5Uvej4XftqGU+jntCSM7A7X9ALL1jkHRbVIJc6M8grLuiQwl1v8mkAW6jV1QRUXzF0C8w9pYsOYOqnUCjpXd7cq+PgltmA7nJEOzccfetIW7VmI180AAAAASUVORK5CYII="],["Еловое бревно",1472885,852.36,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEVVOh9NMxc7JxMxHgsuHAouFghYuIiyAAAAaklEQVR42hXGwRHDIAwEQA1RBUIUgO70D+rATArIuP9ijPe1AkvLuSjQ1JxFyV8qcDIIMsulM6mEiVWH9pNdvs3e3HaF0wT/uOhuEt/Y7HZLTCZxgpOWreQTPjRjSyuDI0JsxQDWm+qIxQe5ohDitQJk1AAAAABJRU5ErkJggg=="],["Бревно тёмного дуба",1451478,839.98,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEVYRChKOB4/MR0zJxUwJRMpIBFZE/4LAAAAaklEQVR42hXGQRHDMAwEQI1VBJINwLoTgLgEaiHohD+YOPtaoaXl3BBqas6C5DeVPBkgkOXSkVDQxKpT+8kqX2ZvbrvCYcJ/XHA3iV8sdLslJhI84UnLVvIJH5qxpJXRGSG2Y5D7TXXGxgPEiBE7ybf/RAAAAABJRU5ErkJggg=="],["Череп визер-скелета",1246515,721.36,""],["Чистая карта",1177260,681.28,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeElEQVQ4y2NgGBJg+QqP/yBMtuZXr47/v3V3FWmGwGwFafzz5xMYgwwiyhCYrTCNyBhkYHuH5X+ibcWGQWowDIFpxGUzuitQDCFFMywsMFwAEiBkCCw2cIYBPkNgtuLUjMsQEL37YDlhjdgMgWkkSTOyIWRppDsAABifRorVNHrHAAAAAElFTkSuQmCC"],["Каменные кирпичи",1085700,628.3,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEWcmZyLiYt/f394dnhqbWpjY2NaWVo/4AZ+AAAAbUlEQVR42hWJsREDIRDEuC3A7F7gmKMDXK5bIHFLXwHwDWBeo0AzAtOD3rhd8qqEnSUOEqZh29cTMZA1wb0iXy+iIeQNhKpqSBn923/9gCbnOhcXSWMh8jLavTaMeR4dCk97lQlZ4ic8IKlUSX8TNSDr6TM/jQAAAABJRU5ErkJggg=="],["Изумрудная руда",1040320,602.04,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEXZ/+tB84QX3WKPj48XxUR/f390dHRoaGgcmClSa1A3Wz4Aexi817XJAAAAjklEQVR42hXIoQrCUBQG4J9Vi1E0Ly3J4Q58AbG6w39ledwzZh0sWNW+MuHaF4yiyB5P9sUPIj7URoJRxcXOo0yMTTJPxkGy3BC4G1VyQnW7etR1hXBZTmMoBzTPze1lfYo+PYix+KH4CF1sHdqgp+O6M5B078Vd4S3677TvIGXiz9e8gg+Za50KSDEVzz+iVy0bT+zk1AAAAABJRU5ErkJggg=="],["Золотая руда",1040320,602.04,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEX//7X87kvrnQ6ioqKPj49/f3+ccCB0dHRoaGhcXFxcSQIKAAAAjklEQVR42hXLzQ2CMBgG4JcNjLpA0QTPIGEAWmWAfrZeS/g5C03hjlIWILqt+twfcO7s4IhAttKkFwXli3Ue1wpSLKa5mwZWr6zlYQqp2SYakh5Wxtvyv5zvDql7VChMXnJ6/jpLz+LzFpiSqx/r0wzyk3iFQQtVR7eO7TJcWJBbk/VQ8Z4o4UeQTJ0Uir7gZysnxZjc/QAAAABJRU5ErkJggg=="],["Алмазная руда",1040256,602,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEXV//Z359GNrbGioqIe0NaPj49/f390dHQjlphnZ2fHnuD/AAAAiElEQVR42gVAMQrCMBR93sChg45WmgsI4lwQM4qShK5C3sdRoT9kLTi42SEtva3AR9GcogO1OC+LQpbzc84bwvlmHHyToMzFaCCi/Layyj3StbLGkujKvl5u8YCx9XmlDHiY6WWH+xGTXkrdzQlkdGH8eEg3hXVlA9zuq6e2IeTtfDRJQbIn6f6qxS+NaJn2aQAAAABJRU5ErkJggg=="],["Красная глазурованная керамика",1024512,592.89,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEXNkXzRVlDOS0TLQjq4LyewLiaoKySZIiKOICCLHx/6cm9iAAAAiUlEQVR42gVAMQ6CMBR9DuyKHoB+KbpKJLqq6QH85TfdTXVmMGHFRCmriz2uwRRTfHIliCmleC0D/Edc3+UG/m2MHxYEPxAdv7lC7Ii28UcYa2k3U3rB6rucmscI1reGV67HhbhiLQdIrSouheAsubNuFbIgYafDHBBjl1oBxYxozUUGRk57hvwB9DkkVf4we88AAAAASUVORK5CYII="],["Светокамень",1007005,582.76,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEX/////8Nr72nTMhlSIaDmFUClzTiZvRSL4eflzAAAAhElEQVR42gVAMQ6CMBR9eAL9HVzFL7qKseksCKwkBboaU+0BWn6vT8AushnVBDJ/m2oysGkWHzhhaNl9rvkNuR9MqTxhLal66NcOIZ6N8/aGS7CSqi6CptWPJCcoTc9apQY68hwrGZC7VA7m18Oz7DmRQ1McG/0tDFrSkjst6HmhJWS/AZj7Ijq1nAKuAAAAAElFTkSuQmCC"],["Голубая глазурованная керамика",1001600,579.63,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEX5//7m//vb+PvJ8/hXvd9Nud06s9owrtgjicchhL4gfrc3OZssLo8pLIU3bJxyAAAAlUlEQVR42hXIIQ7CMBQG4D/UEE5BgiGoCQTg6QnWF/xoM/A4xIJoHs00aQKXICFFgMJulQRBD8NwXz6cg1o+ZX8F99CU9ECDLzeKasLg43vf0BDw/Gky4U7YcHphVjLId8HEyLdXLFiWCJT1vFWE1mDMWinEILzNlUH9nfOaOmB0pwxTA3dodwWEhKli+BdsVSdTQPwAw6c1OFCdvkcAAAAASUVORK5CYII="],["Серая глазурованная керамика",1001344,579.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEWdnZ2ZmZmVlZVkdntgcndbbHFRWl5KUlVHT1JFTVBDSk49QEU2OT0zNjko3qE5AAAAm0lEQVR42gGQAG//AIzBDFXWU4jMAMwhVF3WQ4jMAMAWjMzIRHiIABFojLmIlUeIAByKfdqN2FVUAMyGbNzN3aU1AMVUQAi8zYqmAFVFUBEsxqzMAFzIUxwYx3yyAMzMhRIQ3dwhAMhcxVMR3MsMAIU4zYVFaKomAFVVjdhUeoYIAFiFVd1RECAMAIqDWNwRvajMAIhVjMAbyozICjQ+9EWaloQAAAAASUVORK5CYII="],["Оранжевая глазурованная керамика",999808,578.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAMFBMVEX5//7/5L36rUX6qT35pTf5gB0cxsYburrwZgAXrKwXqKjhYQAWo6PZXAAWnJwVd4gmSIIhAAAAm0lEQVR42gGQAG//AFXlQkTgBmZ1AFXFUzStiIt3AOzEQkzLi723AFVO7Mq4VVi2AEVOu1i1XltmAEQs2FuFVVtuADRMVQu7VbfuADPKuBBbu1buAO7L27EFRFduAAi4VbsANf92AAu1VVsxRf/2AGu15VtFVu/2AGjVVbVe5m73AGi4u+dp7mZEAGaLnv92nuROAFZu7//3ZmTuC9BDuhi0VlQAAAAASUVORK5CYII="],["Фиолетовая глазурованная керамика",999808,578.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEWiVOCWNsmONL6JMrhkH5xiH5hfHpNaHY0yNTgsLDJHJ9gLAAAAiklEQVR42gVAMQ6CMBR9wiIjCcZVywUK/VFmPjVhL15APYAS4wE6sTUpKP+2BnUmiCQR5SHoyL1BUm8yFkMIZZ41a2UhiZ4bvx8QVLrl/D0gRdDT15WA9AmWtoUwBb08bzCND/i9GCR+kjgyeDWPe0GM2ZzshzuCVHZUdN0hFu7cWVWgujhzVNb9AaFaJgqTEa1JAAAAAElFTkSuQmCC"],["Бирюзовая глазурованная керамика",999808,578.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAOVBMVEXQ1tfM0NLLz9EburoXrKwYq6sXqKgWo6MWnJwVfpEVeowVd4gUcYETanlHT1I9QUU6PkM2OT0yNTgpXcxGAAAAlUlEQVR42iXIQW7CQBBE0V81thGxF7n/MaMgx6DuigaW72mnNn6UsROuvutbZxU93V0qC8bgbZAW3ViKupOOyBw28kfGkhdCBjDPlySC5W7oNXRoWci9tzb1lQWLh3ET46imSz5qlUJysT3SPmgTmHmmPW5hkMyI4VjSQJU2TA1wQ9KZ68F4agcsfllFvnS6Pw4BJf4HazZaUlpZ8ZsAAAAASUVORK5CYII="],["Синяя глазурованная керамика",999808,578.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEVFd9Mjicc8RKosLo8jHkMgGzjCgFGqAAAAc0lEQVR42iXJwQ3DIBBE0cmgFGBoYC0aQCw0EDZ3YrP9txIk357+R7Fu9m2K8GAgtdvd1fDrchy8FbNE1TMYLhYRPRtmJik1gZWRzALJG7EGjNdOAQa7EmPJBjep4W0K7Z9U1PdSJ7M62lgiBwt0rLlcwh8+oRWuRHt+jAAAAABJRU5ErkJggg=="],["Зелёная глазурованная керамика",999744,578.56,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAM1BMVEXQ1tfM0NLLz9GNp1l6qCZ1oCVymyRslSJmiBdmfzNhgRZefBZUaChPYiZJWyRIWiNFViGBlGanAAAAmElEQVR42h2NQQIDIQwCqTHoiqH+/7VdO7fhMOB5ABtwBLMh8ARabcBH7DPw0qICTV7ZNdt16QPOpRxLAXu/HiWR6w5nx3VXp+yzcQlLh3KN5I2yLJ/lYpL3bq6yrdM5thGuJVKyyV2BkMSuOt5MK0D2TJVHMsdZd8ihcpIc9VWgTa3lQW5/7WpATM1/T0sVQKBFmHS8NMQPAAcH3CynDaUAAAAASUVORK5CYII="],["Чёрная глазурованная керамика",999616,578.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAOVBMVEWZIiKOICA9QUWLHx86PkM2OT0yNTgvLzUsLDIrKzEnJy4kJCtXDQ1FEBAdHSEYGBsREREGBgYAAACz1MDFAAAAn0lEQVR42hXKSRaEMAwDUalDwE7wEN//sG20q/8EeUBRsmRXb0EIjIejpAzDDtAtqjulEDUSBJdu0lbRgomNpY9ESxmbINqtq4XnZACEIlauinQOOAYXkUoCPl53VKWRCXnh9AZV2Ybgy+HfsLOqGET3fV8/pBF23Mx9zu+RrMAhRndffihG4eB1v/yecyKMfJP+wbwadlUeWsP0a17zD4kfCNgAlNKpAAAAAElFTkSuQmCC"],["Белая глазурованная керамика",999616,578.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJ1BMVEX5//709PL48+Xy8OT+3l/+3FbQ1tf+2D1Qu95Kud06s9pFd9Mjicc2ZGlLAAAAh0lEQVR42g3FIQ7CMBSA4X/J0pmJGhS9B/ZVTZOAn0RMPAHpJVBoDsAYghnEgpkh0PZQ7DMfQaugca44CfC2wpFmy6cUoNyb2St4WLcqyA6TrRZoQ74iDl2Z74CJKO6eyD2YlMY6TeTcQrITj+V6pONZBsm26MBjEu5GFcQNr8MFpYj9+bf5A/vuKfGvEzVKAAAAAElFTkSuQmCC"],["Светло-серая глазурованная керамика",999616,578.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAOVBMVEXV2NnM0NLBxsiZmZmRkZF1hIYXqKgWoKAWnJwVmZlgcncUkpJfcXZbbXNZa3FXaW9QV1pNVFdHT1J7M4kHAAAAkklEQVR42iWQQW7DMBADOUutpTJ1nfj/j63t8EJgMOCBMgcHWWvGb7MEIQVb7NOgpNXtEvbHtkCCsgt/3ud5G2MUKoO/BrJHiYAdATTVT5Gp/S/dQLjptrRvc80u1QAXmzLXlSAGZaIj+X2tn1AuXAjwRV7dw9gt2xdZqwtLILDZn5VW55DBHHMGhYDsGyTh+cH/e3AEsPZxxV8AAAAASUVORK5CYII="],["Плод хоруса",968528,560.49,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEUAAAD39Pfh1+G6m7qjgaKOZ414WXhlSGReLlw6FDo7QZHlAAAAAXRSTlMAQObYZgAAAFpJREFUeNpjwAqYYZQylKEoXF4AZhkKh6Y3gBhGyiWulWA58zbXDBCjvCwkNXwCAwN7SIpraDqIkZoWGl4+ASSVnhpWAWK0V6SVd4IUc3a0gwUYGGbOnIlkMwCdRhYPhZ6m1wAAAABJRU5ErkJggg=="],["Лазуритовый блок",902579,522.33,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJ1BMVEU3Z5IxYYsmWasrVo0gUJwdSpUgSooeQoUeQHwcOJAbNYgZNYQUMnG/fqakAAAAkElEQVR42g3LsRGCQBAAwDOiAStABzrAWB2ewArMmT/wDZl7Dvv48xhjx6cBAyyBomTzhX2anjZlWYI51i0pOci2laUh9JDXNtQsPWQd+nDmBnbWeinaB2QF0SD4hBzFH6J8IBFm5HcDiXYta3SQj8EIjg4qmkQNr4tvcSR8gUHVKN7BFb2y0h0u8/z9TcvyBxxhOAXulRujAAAAAElFTkSuQmCC"],["Угольный блок",875026,506.38,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUpKCgfHh4VFRUNDQ0FBQVHylqaAAAAYUlEQVR42h3MARECMRADwIACegpoUgX5U9CLf03MsAIWiz5XMSjltheUYUKi51s8bMSLioJDKhliSj0mcdneLzbuM7vYQexSVyBRuTKqZcUbuc+nvIjMfmf/5+qhAlM0Oz9ZChZ2KYB3/gAAAABJRU5ErkJggg=="],["Пурпурное стекло",849984,491.89,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4y2PY5HNjMSWYAcpIIxNjNWA2JQbMpsQFs6nlhVEDRowBsykxYDZNvEA2BgCVn0t0/TI5FAAAAABJRU5ErkJggg=="],["Голубое стекло",849472,491.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4y2NIm3ljMSWYAcpIIxNjNWA2JQbMpsQFs6nlhVEDRowBsykxYDZNvEA2BgBSPUx08GIdzgAAAABJRU5ErkJggg=="],["Синее стекло",848000,490.74,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAADFBMVEUAAAAzTLIzTLIzTLIclY2QAAAABHRSTlMAo2abPNcDTgAAACVJREFUGNNjYEQDDIxMKAAiwIwmwIymghlTy0ALMKMJMGPXggYA9BcByl/KT/cAAAAASUVORK5CYII="],["Жёлтое стекло",847744,490.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4y2N4+tR4MSWYAcpIIxNjNWA2JQbMpsQFs6nlhVEDRowBsykxYDZNvEA2BgC9z3J0Y6lS1wAAAABJRU5ErkJggg=="],["Лаймовое стекло",847744,490.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4y2OoPyO5mBLMAGWkkYmxGjCbEgNmU+KC2dTywqgBI8aA2ZQYMJsmXiAbAwBLFtllDThGvQAAAABJRU5ErkJggg=="],["Розовое стекло",847744,490.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4y2P4VL90MSWYAcpIIxNjNWA2JQbMpsQFs6nlhVEDRowBsykxYDZNvEA2BgAwTIt0pyvs0gAAAABJRU5ErkJggg=="],["Оранжевое стекло",847743,490.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4y2O4UW+8mBLMAGWkkYmxGjCbEgNmU+KC2dTywqgBI8aA2ZQYMJsmXiAbAwDRmf9luOlveAAAAABJRU5ErkJggg=="],["Красное стекло",847680,490.56,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAADFBMVEUAAACZMzOZMzOZMzNGGX1pAAAABHRSTlMAo2abPNcDTgAAACVJREFUGNNjYEQDDIxMKAAiwIwmwIymghlTy0ALMKMJMGPXggYA9BcByl/KT/cAAAAASUVORK5CYII="],["Зелёное стекло",847610,490.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMElEQVQ4y2NIqzdeTAlmgDLSyMRYDZhNiQGzKXHBbGp5YdSAEWPAbEoMmE0TL5CNAYkBjWW6vToCAAAAAElFTkSuQmCC"],["Фиолетовое стекло",847610,490.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4y2Oot9+0mBLMAGWkkYmxGjCbEgNmU+KC2dTywqgBI8aA2ZQYMJsmXiAbAwAZfuVlaZlJxgAAAABJRU5ErkJggg=="],["Бирюзовое стекло",847552,490.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4y2PwqZ+5mBLMAGWkkYmxGjCbEgNmU+KC2dTywqgBI8aA2ZQYMJsmXiAbAwCYB9ll4ITuBQAAAABJRU5ErkJggg=="],["Оранжевая керамика",804372,465.49,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABlklEQVQ4EQXBgWElNQwFwJHsTY5CqIgG6ZLke63HTP37z99JAqCU7raelhvnvr6eLeE9r8kASlfZsIq1H13F5aR8Pr8qVHHvtda2nmUOu4AbNuU3sd+jQpBQBey1zHBnGLpafRXnWsVeXXZvc4eMN0SU8lS7N0a4KFrJJ2DCTmJrtZZ0ecLvOYJPLlXgz9cDznkNupqM/azl3Ku63BvJ+FoLUADOe1WV6taJSXw/j74ZtUoCFG5CymORcTMmIVFdVpfV5eccO1reY0Lw7AXOe/Uuy+YdIxLyDkV12XvZ0Gsjznmd9wI456oq3e3pRlAo3e18js2YGzejqwAAtDJz3QusvRCNtbede1GqWjKEP9+PqvLf7w+1rFr2bjPc96Xi3OuGfYfV0bhQnPNSrWpbq3SX9w6hunWTFHdsxQ1VrGIgcXNB95e+x32vQWEFaYq9etEBXcvMqL2tz8cNv78/Gh/XY1mQsr5L37YlJhi8v6aLiQ6gyih/9UJkxk34ubLZg05RzNejsarsamZMoqskYcZNBLrM8D9CeRkEUcYAMAAAAABJRU5ErkJggg=="],["Бирюзовая керамика",799707,462.79,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABg0lEQVQ4y21TWbYlIQhzjfe2A6Bl7X8TPhKxXnWf/uA4QQgBU1FbWfSxIrZq70vntWSMlVV9P5ZcYxXff2ul/WmN5wQAbPS6ls25rE8HuFc25X3xtXZb4iBtdA+Ufa87YSrW1weHCMiO/HXLkUGcTXmb+7fp1gHcVmp+CXqgXUQY/K2N6GrODqZhPc68AxMHQKA5AOpFNgB+osZM21RtXrQagEwIDSyyt6CXnQWcqr2ymT0+sB1sTJyYdcSl9UccOthgWefcICbZbiAkcw3GX6oCUPiodFQv7dHhP2wIgPqrO1O86ARX1adeAMm1193ym2Bp126/gW13IJ9SmFV/AaOddvugXRODJCFYf1SH2sOHKrdKZySxuTPTt78GCQE41MNCNJwg6KaM4PaqG6VIaEOAU+sZ3aM87u2+14ieY4yhPBmEmKlEX2tMJCnfk5N2xhmAHynx2XbJcu8BTOXQdQ1qKfxpZPPqP+f/DBvFbHwXMrB/PssR7fyPF0OCOqvzlfH2Awx7C9oNf77fAAAAAElFTkSuQmCC"],["Синяя керамика",789397,456.83,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABTUlEQVQ4EQXBAYEgNxADMHmSK6ln8BTKn0RvM66Uv3/+bVsAESbmhK2369yh7FvdAsjEhSTmjATLa7zviQp2ayZyRruSgLYusapvRbWlCBIzY8suSjJy8UrqZriJXWwpQIzYLVAE6AcF0xLMMGfMPQqtt6ulrXPHOQNABnHP8JaELu2aGQBAvFcJmWjROmdMS4YCEtqCI7Ta0tJKmJCJ71u36Cuq5ZwB763eGGNfQUtfSSTMGRdmYoXveVu6ZLxXgYkJAEQS73su7FYh6CJAS8KuJyAT1Alzxu0uIqLQuP8cwe/vL7mSOEMb+5bwvmrrdslAyaDetySSa4aEXahMJCi7XIkiCASttiSSI7u6qwUyoUjcTAgwYRuZ8D3tel8pzxojUOYnslwtCcu+TxNmKAQhcWdAt2rtfzFnXEIR/FxBMIlXFKHFrrbAxJb/AZZY8gkLi4GRAAAAAElFTkSuQmCC"],["Фиолетовая керамика",785664,454.67,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABo0lEQVQ4EQXBgZUkNQwFwPqyew8ecZECoZA6N9O2RFX+/fufudMAlpJV9ioz43NefzyPGc55ndsgiVWxYSWe/RA0Z8rnfNSMFU5fq5baW+ZYCbgztsRnRt9XzbgzZkiQ2LWc4XQzrFqycds2doq/st1u09cMBokn5e1hAAXMwQzYhoRVRQi+31eGz72kjPHnzw94zzFDapm+9q5yuiXRTff1szcYAPHeS1CRYXo8+1EzLRUDqHC6zfBYdLvdpocZK2VV1IrP+9qt9DkYd/i1l43PufaOZz3cyzDDuVcSSey9bdh7u8Z8Xt/bZlpSvqeVkVV2YowIQsp7vjbj3NYzUsw0AmaGiunjMwG1CvwUe22775GUSrnTTPz560fw3/c3WZLlVxUT5x6T8f22O2PfZtVISMoY7zkmUXk8VYTbYzQVO0WFe+0kGjUUFNPtIonUo+7rvdcdgllhIoldqyTAynKm1bP4ft1p3+9vho+2lUIm1k/JjW3GJDT3/Thhr2EgKCr+qCXo285c87vtvWzCIMyvx0aJlSUzZkYSZvS9egaoOMP/wvYjD0JM3CEAAAAASUVORK5CYII="],["Красная керамика",780800,451.85,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABl0lEQVQ4EQXBgaHcNgwFMDxKvp8ukwkyY9dtzrbIAvvfP79nBoCgVlmrzIznPT57GbzPcfqAJCplQ8K1twjNK+73libF6aNqW1fpe1QFzLAlnh5zXmlmRqMgsau8Q08z1Cprh9PG2Cuxr9LdWmvMDFWuiqeHGaAgzjvMMOwxlqKWSqzh7/2YafeBIvy6NnjOq4eq0mfsXcvbRxKnx3T7uRZoAfD0EZGUyugen2vbPS0V00DEaSI+tdz9GNFhFakSBN/nsUc578swuHaB52292rW25zQzzuC0CknsvWzYe2nj/r68mCHxPC2hqqxVxoggknK/j017z5geK2GGBIBETzsPkF0YP8Ve2z7nqERXzBnEr2tL4r/vX3JZYn3KDOe8OnzvNsOeji4q4yTgOa9OSW1XRRKnmyEpu1DxnrZhhkaC0D1Gg6ot53G/rWckRJiosLNLZUClvN3Wz+Xct2m+3y/G7biyxaihrqgu24yGwfN1EnoYJAQp/2RhnOb06O+xNxsIoT+XhZVYKW+3NkqM0afNjEGqvMP/JIsZ4BY+9IwAAAAASUVORK5CYII="],["Голубая керамика",776448,449.33,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAhFBMVEV2b452b4x0cIt1b411b4x1b4t3bop0b4x1boxzb4x1bot0box0botyb4pzboxzbotzbopybotybop1bIxybY11bIpybYtybYpwbopybYlybIpwbYpybIlwbIpya4lwbIlvbIlwa4pwa4lwa4dva4lsbIpwaohyaYdvaolvaohsa4dtaohaWsybAAAAv0lEQVR42hXBC1aDQAwF0KCoI63NED/B175JwVhB9r8/j/cKM3P+6PX6oLFtWwhR+vLGCHvSBFL4zcg1o7o5X/xTTL2te76DPAOXEC+Havt2m7PrQA8prlzwz82cRaqOjMRrS7oe6yInRNaadQABV5WTjjuT5Dgch3IPUTAzmQjSrDvIBcy1677c+gJHygow4Rx6NTsqZCYRLSmPkYvDxc10er5ktN9suCuCiT8bW5JWcW1V6D5NWsbz6O22wf8AE88YaUKUaYUAAAAASUVORK5CYII="],["Лаймовая керамика",776446,449.33,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABlElEQVQ4T1VTW47CMBDLkdi+AnsbdqsmVYsQtChQDp8dzyNlP6yQktie8cSFR5P7tS4Ia5Nj8nnejnmitX/UeX75PBEC/f97/2L0BOwdCID5dRSkIxGc8oDvICSCmBomGJ9EuNTZ7vRC0OUzqdqFfqlIoeIV+yl1OXyCzsetY9KYquwifQQ7VrFYiUX6PT9autAWxZAa3bfsLKxKwDWSPahh/3OTGgdgEasXKg+ISmaCblb1kRoGewN9xCE52BZEJTdI33x2UEVzohKEkkZLJfh9z6otl4t0xiRiTpSbchCEAP9+UnlP/9GH3c3IJF4IwAgHaN5AiSABrIAoeyaCOlaOezsxmTpoy0UGqfOerUvHC6HGecGgEZHjQWF7nVy+S8evdGBYDnyYk9pEOZY4dZBwIWjXTVUOydCw5U3qtQSskVwCcrZaBXVpKL5ftu981cwxxui8DRTInFk0ZuxHsg8iG2fgvB40XnE4vb3MATfJZvx24CQ+Yw3aH4mu09r3d8KP6d9j0YxlQr02cX8rgz1l7dMf0XYRIXf8xs4AAAAASUVORK5CYII="],["Жёлтая керамика",776376,449.29,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABnElEQVQ4EQXBgYFjNRQEMI3thKUOWqUpOrtNvt8g5b9//2lbABHZyznRqe9zvV9b8XyumQHCynJgJc5ri3D5iu/3y1QWzx1nb/u1zaf2WmBaR+Iz1ecy1VYRJHHWcsszQ1l7ywtPLbVW+Pu9JBFVTEvitZY7dKq3qoJ+6YxeTrFEVjSkfD6PdnzvYGvq533A57lasjZ3nNdevnesxB3M9XptQEDE544gCaFT7/exZsZaMQWImTLxsphrZnQK1o6zYq/4fL5OLfNcbRWvs8D3GbM5+3hutdVynxJWYp/jwD7LxfP7lSfakSzPt6SyltcOQZFIlu/3cah7q1M70Q4JqFpZ2uv7DcgJrffhnO3MfchihQvx8z4kfv/8IcuynL+Wlue5hM/vNa0zE2uRlCxVn+eSsF7Oiqy4t9pKYu/owq0T0QIJghkjItZ+yfP1eca0VqhFQzg5IcBe8dxaP5vfj5n6/fMr6uN65YhSzjsycZRCub+/JoupFAmJZvnJFszUzHj+jH22UwRC328LO7HX9r1VFVHVe7VVWNst/wNrkyZMsPR95AAAAABJRU5ErkJggg=="],["Розовая керамика",776256,449.22,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABpElEQVQ4y1VT7XKDMAzL63WQD8LerteSS4B1T+lZckK7HzoI2LJsK674INvsL5Q5SIuLnDnLviyyea/vi+yKou/Pr4nYpolnB4KqQMIPkLISrFJCYEAJXloKcgzCaWZ87YVdCVHuehgJCHgq8MR5T0lqVPQn4ltOWgRKZ3FNf0Bei1HqbMkPSFT2U4OrAioJTar9W/UoAAJNhPRjyawGwsfokTCpL40BWjAy5HEGSMZhTwvlFVWBIOCqBtka03oBSw4s7FAVw2mDwNs2qldlIbMtbqdXRbuHxu/JiilB5kRHIgkVfF+SnBo85vCpBooBElCBAr3TF9xAuAB1IDqyPW3lK8kcWEaFra9vSGYr+Bf8RcZ1Kl5rpjcc1sHJaqARvCdepi/uHoPDwM6+hRo/jIQEHMZ68NGC1DQ6SEhGMpSOLaCVvc/GYc+XPDrS/5v8a/2W35Qul2LytRsKw3QmMRK8MHiumU4bdgbhfb7ZTLpPjtWUOQ4JOwXj7cabRjUfKviP643Wu5LjP9bNy8TLgp6TkaFfOhTmogPfdwX2hs15IzXnDznsPf714rSBAAAAAElFTkSuQmCC"],["Пурпурная керамика",774982,448.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABmklEQVQ4EQXBgQEDNQwEMJ2TPjAhS7AOu9J+YiPl37//mZ4BUCKr7FV62nuuPz5L4/6u0w0SVsqGSnw+W+Dyit95pUcV57a1lvos+bEqoGdsKW+3OUd69IxGIYlVyx1OD8NaS23cFmNX+PMpfRlXwwxVPlXeHmaAguiDGYYaLLEq1l6evc0w0373mDt6xvPZnrXFMCO1EPuz4r0joZvp6/ksMAIi3tuCpAjT7Xm2uj1SzADB7TEdj6Jbd5tujCxWUVW+v2OP6HOZ0fjsZeE9113xWct7hxk9OCOJhLWXDWuXRn9f58RMS8p5W0Kq7BUTMkiJ+J1jM+4d06MSM00CxkjKzPV7A7KLac8qey+775WEKnMb8efzEfz3/Y8sZdlPjDjnmPD7tZ6xu6kiaUkZ4z3HpKQenyKJ08OMpKzFFO7YETNAQsL0aFdE6pF79LnuUKGFiSR2dkmAKu6l/ih+r+72+37B1/XJEmRYn6iJbcYIQ39/TmL3YpCQkPJXFuhut9t8x9rLJkCY57FRYVe8dwyCwdxrpg1UucP//RIainkyfC0AAAAASUVORK5CYII="],["Бревно джунглевого дерева",729941,422.42,""],["Берёзовое бревно",726492,420.42,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEX////u8erw7uvY2M7e09W+vq5gXlQ2NCp5/NgbAAAAc0lEQVR42hXN0RGCQAxAwUe0AOngTCiASXJ8q1CDDTBwFei177gNLLq6poaSqkhuDte1qDpQ29dhxu3dduzgDNs8ls6h+ULulZzhkqMhUYYbAzA9R8ScKIjmQ3AoDBibm5exNj7/am2dvgdy1hNbClOY/wCukxRfQvi7fwAAAABJRU5ErkJggg=="],["Бирка",706127,408.64,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEUAAADg7+/E1tbmx4ytvLzOrG2Nm59ahJl6cWJ6b2BqYVJcRBeILO9mAAAAAXRSTlMAQObYZgAAAFtJREFUeNpjQAWCLhCaUVDEAcIQSwMzuBQT2BNAjKVOG8AMrmCXaLYCIGOxZUp0OkjAuKM1GixgbGG6ASRgYWEcDdZi3AEWYFjcDBFgWGoBEWDgiohmgIDdEAEA4s8U0Gw0/8QAAAAASUVORK5CYII="],["Липкий поршень",648561,375.32,""],["Эндерняк",622557,360.28,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEX2+r3u9rTe5qTV2pTNxovFvou4FkreAAAAd0lEQVR42g3L4RGDIAwG0E/bAQzRAWI6gAQYgAsuUNL9V6l/392DGtnh2VHEaZglCIcxqSBycxnLDr9Y93n9UGWxvYrD2Dd6JihGXjkYr+b6vYuAPnY4u6F15XI+MgutEiejJO6H64kk79ssb+hbmyapoUpRDYk/AkIVZmdrsdgAAAAASUVORK5CYII="],["Резные каменные кирпичи",540688,312.9,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEWcmZyLiYt/f394dnhqbWpjY2NaWVo/4AZ+AAAAdElEQVR42h3BsQ3CQAxA0W/jjsZ2ekgYgAaJHrElIzBVGjqUHAWUZ6S8B4jjYqLjOOthNsl7sLLsTPePWP32soWMUJpCTFGgKZzOUm69gir/qcqKBM1a4ykDaK9SccEgE2/N+E5BvZ0gIPIqw1H7J0i7jGz+bkchXqqbHicAAAAASUVORK5CYII="],["Наблюдатель",532254,308.02,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAA5UlEQVR42j2PwUrDQBCG510akOIhJRJZnKviQQ9V0CG2IisdJFVMiYJhGhpQsUIPW0pLe8kz7Ct2Ny2d2/z8/B8fqDg+6YSIAaoYj04jUG8P+pLy/FoPNF3cR9C+Le6ejRG++a2eim4HsNvPNi9i6T3ppbO0DSovUjO2NdNq+fE3CuA4mWSlWCNU/oxZBRDpKvu0tRHG6nuqWxD2e+wKRgTLaaLPIDwfia09hvDxqkCHnS+s8YHg67rBfvkFwyyEwwb77xcm7BIcNlhfEP8LYYOtrTv3ESJSay9HOesBEzm5nT4d9LdTgWJwP0rH1QAAAABJRU5ErkJggg=="],["Железная руда",520794,301.39,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEXiwKrYr5OvjnePj49/f3+IdFV0dHR3Z09oaGgI1kKFAAAAfklEQVR42gVAwQ2CQBAcO0Cp4AIa3+5q/O+w8D4TKMDzcm8TrAAIZRsoPZWcBSyL6Tw5PI5D7lqiC1r25BlvKWs87wnGeDy0nwbJJNRuijxsomUhZL1uffw57BtqC6JYpHom8QxSjP3L4Ft8zOE04n4xv1WNwqZEEyUozBTnH6b0JCp9JVwWAAAAAElFTkSuQmCC"],["Угольная руда",520765,301.37,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEWPj49/f390dHRoaGhcXFxJSz85PDY2NjYuLi4lJSUiaFUzAAAAiElEQVR42g3IsQ7BUBQG4L83HqD/0YGt5ziLUeoFet00jBaxI8xiaHdJV4Qm3pZv/ACIzowEVVM9Xgqk8uGmPVHY5Lx/imF+tfU3GpFniuCrEqVEk8uRcB/ubLZAmJ5aERPk3scyK2osQvrH5gAmpyYzFJ/uMdq9KoTmbd5FhRhb1gRoGvJM+AO3Nhf/a1K1VQAAAABJRU5ErkJggg=="],["Пурпурная глазурованная керамика",501952,290.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEX0tcvxpb/daNrUYM/LWMLJUsDHTr2zM6mpMJ+dLZW7+XHgAAAAgElEQVR42iXMsQrCMACE4QvtAyRYMI9jgkLnSNFRz9jgpkO1o0ttujkpvq0k3T6O4wetE3JNglwtb2WClf0oEoz+1NeS8CJ634sTjL6fm/CsoL7tpmknAf0bu90U31BQXZAAaM1Q5w4Pr30xY7gUdl5CSZsQH4uMI1Dlj3NuS/4BCn8oCM3SW8YAAAAASUVORK5CYII="],["Коричневая глазурованная керамика",501688,290.33,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAALVBMVEXRmofNkXyvgFSre1CkdkyUakUXhJeMWjWGVjMWfY+DVDIVd4hHT1JqQSJgOx8k63IlAAAAm0lEQVR42gGQAG//AKGqqkgauRm7ABqlMkgUuxGbAKqqM0pBq2EZAKWqSkpxrLYRAKNErjWhTcuZAKM67jSkGty7AEQzQySnF3euAKiKVENaFN2uABFHqqVaQd3qAKQRFHqqcU7uALuqQRFHdBxpAJu86nQRRAaZABFrzn7UEAvOAJEWvH7txp7rALkRu6ruuc65ALuxm+2uu+ucRRM+sF/HIB4AAAAASUVORK5CYII="],["Лаймовая глазурованная керамика",500288,289.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEX/88T/7J2q6WXztiXysBWL2SLuqg2FzyF/zBmAxx9eqRhZoBdn5UbBAAAAlUlEQVR42hXGIQvCQBgG4DcsuObgGOYLyjSZLR7KQK4K/gCTWcYxlmyrWxmf166IZ9NjcN6f83zSg25prX25FMzzaMyw+g5qUcwTPO3jpP4xd6sqcjnMYMeLFjKmEXkQB5j6OLntmIcprrM2kz0MqW279zFcORaox7tuYipC4E5I4hrlWSS+4h9MwSQpvUZXbogXLv0BEn4006Up338AAAAASUVORK5CYII="],["Жёлтая глазурованная керамика",500224,289.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEX/88T/8Lf/7qr/7J3+3l/+2D3ztiXysBXwrA3uqg2xglatfFCkdkyZbUaq7KXNAAAAl0lEQVR42mMINxY0Nw2efYah2HyacbHxzDsMQLLYvDy8l8HMONjcQLC0g0HcNIRds1jclcHc2IGNvdy4BKiGIUE5PTkVqCuNqdhsYjmDuaGx+XbjCXsYgovLDKuLGc4yBBemF4ufPXsGqNis0vDutnSGGeHG6RNPla9hWFFabMRwcvZ2hrPl4WV7bq6aznDmumv4meMnqwCK6jOZLca+0AAAAABJRU5ErkJggg=="],["Розовая глазурованная керамика",500224,289.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEX0tcu4t630l7O0s6nzi6rZcZjWZY9tI2VeAAAAbUlEQVR42hXMsQ3DMAwAwQ9DqY6RBVRogGQDQiBcswnrFJb3H8FWe8A/75eW8yh/vqQCyadMxHqBDFETuKFrQ9kDF/EK1pw+KoENoDLFWve2M9XEl6ENKAfOggzcdKwZOGjGg1D7MdlWdYY9twvHJxHw0BvUzAAAAABJRU5ErkJggg=="],["Редстоуновый повторитель",490465,283.83,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEUAAAC7wLekp6GVdUZoZ2p2XjhnUjFCNSI3KheFBARlAgJYAQFDBg0oAAD0MkgHAAAAAXRSTlMAQObYZgAAAEBJREFUeNpjwAVmwRhzYAwzGMOcgQlFnZJDBFid0m4FsDqhmXfBDPOda5UcgDSj+V1BBwYQI0IQLMHAJKiAw1oAquQKk+TUkiYAAAAASUVORK5CYII="],["Воронка",488844,282.9,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAABiYWJSVVJKTEpBREE+Pj44ODgwMDAGhTNBAAAAAXRSTlMAQObYZgAAAFxJREFUeNpjwAaMgYABCILTgMCEgYFVLb28vCypgIE1SL283Ek1gIEh1FFQUKWUgYGB1TQ0NKQArFrJxJ0BBIIEhSEMVkHlAghDUQTCYAg0Z4CAIHcGCGAtQLYaAO5rD2YxW90wAAAAAElFTkSuQmCC"],["Редстоуновый компаратор",477696,276.44,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEUAAAC7wLekp6GVdUZoZ2p2XjhnUjFCNSI3KheFBARlAgJDBg24sxROAAAAAXRSTlMAQObYZgAAAEdJREFUeNpjQAOzYIzZMIY5EHMugDE2AIkMIGZOgDEKILIMwkUKYFkGsc5JzgkghqL0ysUFIAaLk/bmIgYIS7WJAcpSYcACAJlqDWxQjJyaAAAAAElFTkSuQmCC"],["Раздатчик",462305,267.54,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAALVBMVEUAAABQTk48OztdW1toaGh3d3eFhYWRkZHFxcWwsLCoqKidnZ0QEBAhISF/f38C3/pEAAAAAXRSTlMAQObYZgAAAIFJREFUGBkFwQGOAjEQA8FuT1Zw/3/sIZHEVClgQaiURcSmRUrvArO5HQ/iHRPWnMDk2AaJPhB9qJELH1s/UBicXJwU4+1SXXqJU9NFsd6HS6Ud3tD7QA6wdjCwRIBopCdX+ZrT3cVeQ/Zl2AtIX9u9TfeG/UIHqX/wT+EoYEGgwA//30VUS3FS4QAAAABJRU5ErkJggg=="],["Выбрасыватель",453888,262.67,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEXFxcWwsLCoqKidnZ2RkZGFhYV/f393d3doaGhdW1tQTk48OzshISEQEBApv4/nAAAAmElEQVR42mNYtWrXqt27dq9iWNlREd5R3jGLYWXJzM6QjvIqhhWhDNNLGaZ3Mf3/LVgARIIM2xukJBoXcsxmWOHo4cDSIjKLYTuTgYgjs0I1ww5mRSclIYMuhkVCMnfvHFDUYlhsJHz2DKOyNcNmFcOcA8JOXgxbjIwVmE2MvRiWObsYubiYZDGsaK8oSyvv6GIAO2P3qlUA4pY1+IhU6a4AAAAASUVORK5CYII="],["Чёрное стекло",427590,247.45,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMElEQVQ4y2OQlJRcTAlmgDLSyMRYDZhNiQGzKXHBbGp5YdSAEWPAbEoMmE0TL5CNAW8SwFYjg9GgAAAAAElFTkSuQmCC"],["Белое стекло",425344,246.15,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4y2P4////YkowA5SRRibGasBsSgyYTYkLZlPLC6MGjBgDZlNiwGyaeIFsDACqR3KDFzexaQAAAABJRU5ErkJggg=="],["Светло-серое стекло",424128,245.44,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4y2OYOXPmYkowA5SRRibGasBsSgyYTYkLZlPLC6MGjBgDZlNiwGyaeIFsDABc1UB0jDxqCQAAAABJRU5ErkJggg=="],["Серое стекло",424000,245.37,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMElEQVQ4y2Pw8fFZTAlmgDLSyMRYDZhNiQGzKXHBbGp5YdSAEWPAbEoMmE0TL5CNAZXLWWUMVO2rAAAAAElFTkSuQmCC"],["Коричневое стекло",423836,245.28,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMElEQVQ4y2NI8zFeTAlmgDLSyMRYDZhNiQGzKXHBbGp5YdSAEWPAbEoMmE0TL5CNAdFpWmW6IJLoAAAAAElFTkSuQmCC"],["Белая керамика",419223,242.61,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAnFBMVEXUuaPVt6bVt6TUt6bUt6TUt6PTt6TUtqTUtqPSt6LTtqPTtqLWtKLUtKTUtKPTtKPTtKLStKPStKLStKHSs6bRtKLSs6PSs6LSs6HRs6LSs5/Rs6HUsaPUsaHSsaHSsaDRsaLRsaHRsaDRsZ/PsaDPsZ/Sr6DRr6HNsaHRr6DRr57Pr6DRrp/Pr5/PrqDPrp/Nr57Orp/SrJ7OrZ+PainVAAAAzklEQVR42g3NW1bDMAxFUREaYszDjiEovG4tAQ5BdU1h/nNrzvdZa5OY2fK0C5+919aakmDY3T2K6kPvDTDK36K1VY2cOF/PL5Q8l3ayd4i8AvsPYudi+m+HxboOwkqOQ16BLU6JxVH0Y1bDWzGZ/X1cKUAtRrtxEIBDoBDGk1QRGZ1zwyUoQGo1MahISt1Ae+R67LofTv2AGUZHQAycXR9ScgG0iEA34uJWbZ3BtOl+utpXLb9WQI4w5b8m25JTxFeJlJmnKbjxeeRyaOAzi0cbIayXthYAAAAASUVORK5CYII="],["Светло-серая керамика",419136,242.56,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABbElEQVQ4EQXBwYEUQRADMLl6FuLkSyLkfDtdRsq/v3+6LYARZpwTWt97fZ5Dufe6WyCcxAOTOOdIsLyN977SmnB3nTlyDr1OArb1SLyt7pXWliJIOBm33F3KmZGDWxMm4fcZEUqhBSfjFi1bFPTSlvK0JHEmhOD7XtS7F6Pq1+cB770UGbqeZ8a7K4mW7nrOAAIi3rsSkii0nvOYdmWigITd0ngMu3aXljKJM5GJ7/t61ui9qC2fMw6+d/Vw5rClVdwtSGLO8cA546Lf17vVVhLvrSgzzgQAkcR7r4e6W20l0RZAW5mh17sBmaCejDPj6V4SSbQFvz6P4Of7g5GM54yWuxe877WtZ8tAKom23nsRyeNMJHG3qCQmAbaeiCIlyGBrVRLJkb2665ZBJwh4MiHASdxWPmPe17be90v5sR4jgHMijQdAud+vmzhTChAmfmdAt7ble50zHlDA53EQcRJvS0uiLbuqChm3/Adh0QxpUC0MxwAAAABJRU5ErkJggg=="],["Чёрная керамика",406980,235.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAYFBMVEUnGRMnGRInGREmGRIoGBEmGREnGBInGBEmGBImGBEnFxIlGBEnFxAmFxElFxMmFxAlFxElFxAlFw8lFhElFhAlFg8lFg4kFhAkFg8jFhAlFQ8lFQ4jFg4kFRAkFQ8jFQ8CkFywAAAAqUlEQVR42hXEUUICMRAD0KlId8NaSTTjVJR6/1sK7+OFq8psqBd4reWwe7u8y9IJ067gtzzXNHiQ5+tHDDDXqjfZkjKDfcf4WzdXazIdnWDqiWPQPQDS5UuWr8DI2O0CCpssEYgdx/K0zQ1bDwXkOcsl2cfR9khx3lv74mhdcsXdj8XPrWEMQOEHZTlePVNi8DjAU07nb6XOPUT+LGeZY3gmgk/oz/O2zH+7CxBeh26GYAAAAABJRU5ErkJggg=="],["Коричневая керамика",402060,232.67,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABSElEQVQ4EQXBAQEkNxADMHmSZ1IEz6P8ufQ240r59+8/rQKIMMwMrffWuQP2W7sLJCZxIZh7BJYn3vukJOzWTOSEjglQXOGVvielrSKQmMRit2AmcrBF3YQ/Z+yWVqGYmMQWBQzQhwK3GEzCEPF9j/JahHDvAe8txYTlnom3FbS0dc4BAPB2BQkNlnPHdCuhgKAt5QittiyQiQkZvm/dir4FxZmAt9VhjN1SWvpKCGbiwpyxqr/1oCXxXgWGmZDSkIh477nULm0laEkACFpvCzJonTPmjNstiSTaIu49gt/vxxwR50TFviX1fk9xW6IkJOC9JSTHJBJ2i0rIhMRuXShSAkGrBTJH3tOtLQmBItycAJgZu5U7/J623u8Dn3UyAo25pHEVQdn/PotZQIIQ/uSAbrVrfzHDBRDcYxDMjLcFUNhqq0hY/A9VQumzqjaVKgAAAABJRU5ErkJggg=="],["Серая керамика",399872,231.41,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABJklEQVQ4EQXBwYHQMAAEMY2TUnjRwfVfFhcvUj9//8wGgHToxObeOU+Me2d3QFReKDpH4XLlfh+AXTp0snECNl74cO4FNkNQThl2gYoHd2re4i0b7lwYypGNAUTwAcMLQTg58n0XczcEnveA+81QMd4Td8CGzXMOAIB7B0TYeE7OhgAQ28CBzTYbUBTF9807uDMY50TcO3uSuAzGhoBOXugE7u91h41y75DiBACp3O96YZeZwoaAUWyzARWm6OS1IYQhz3vA9/tLj+QctuyO5n6z8W7UJCvG/UboURT3woiKcHlhgLCw2RD16F7bbAQHi3g7AahseNJ3bfN9n8Z1HUew9NLlNRaG7zOxo0HI4ukBNnP5FyfvEMSeRwjn5I4hgDszQzH8BzMg0qwbvocnAAAAAElFTkSuQmCC"],["Зелёная керамика",392768,227.3,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABUUlEQVQ4EQXBwQEcNxADMHCkatxKfu6/Et9qGCD//f1TCoDIjJloa99z7lHs97QFQsSFiLlHYHnivY+WsLtmxpzjvWcEVF2J1+p7tKgiICaj2C1IRg62qDthzuiW1qIliZPYVgsYgj60iikGk8iMMwdUva4W6t7jzgEtZhD3TLytiC26zgwAIN6uIAmhW/ces1tJFABtKcfQaqtblIlJzMT3PZfoW1UwM2B37dQ4dldLi7eaiJg5LuQMeN/HFouxr6jMOIOgSES897nQXS0TWARQSbTP24BMaJ0z5hy3+0hIKMS9F3zfP3KNmBMV+x7h/Z6qW6QkVYN675HgmkTCLqwkMtFg1yUKJWjQaovIHHnP7iqCCEXiZgIgE93KHX6fWt/vJ1hrjECZO1KuVhOK30/FbgUE0cTNgG61a3+VGbciEHquYMQMb6mKqLKrqogo/gcV6vrcd5o15AAAAABJRU5ErkJggg=="],["Поршень",378304,218.93,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEXb29vKxMTCnWKvj1WfhE1+YjdnUCwrLafJAAAAfElEQVR42i3LMQ7CMAyF4VcJMRMGDuAIZhSnvUAMByC1Z0oa3/8IZOiT3vTrw6T2PateEChuV6KAxryy8At+DJVS3BPNWAvnyvKGmltXdUypUfzFwXPLskuAq/c+ImqkJTHdUaUsRcoMd7fxjg9THO6BScrzxDK4+XZzC38tViCgCpxsRQAAAABJRU5ErkJggg=="],["Редстоуновый блок",344316,199.26,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAD1BMVEXmIAi9IAikGAiUFABzDABFTPGwAAAAWklEQVR42l3FsWHDABDEMNx7/40jMYU7syD8NtOMNDrY7rsxs86ke2tss7r0MtsG+Ls6roA+Y24GKO/RG5DlJHkTcfiYe0wys1kTe5qNgfCemieWZMaXIAAA/7Y+Nw+vnOTbAAAAAElFTkSuQmCC"],["Коричневый бетон",314984,182.28,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEVhPSFhPCFhPCBgOx9fOx+h9e5GAAAAXElEQVR42gWAARHCMBRDcyChBtjLBNDkC+A6/544nTrnupYwTmP56QEseh/qR2ndYhkTfGtnb7oQmB8sQZ4kR+8rnk+qYE+Jkpk9rb47rMTikzi14hncaJcDff0BCOQVcdJ2VuUAAAAASUVORK5CYII="],["Эндерняковые кирпичи",306328,177.27,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEXu9sns+6/o9LLd5KXW1pXOzpbCu4iponR2+mHgAAAAdUlEQVR42gVA0RHCIAx9biCZwCTqPwntAJJzAL3jX6tlA1i/h+8FSKAOI0kmsoCMSVhv0OqaEy1wJlfWFcW0VPcVv4jwiI7R9jn3NnE64z4YgLDoJiIQyfQRJiiTvzwpskZ528NRi1234gGPeI6IwPi3PkefB4uYGtKyKat6AAAAAElFTkSuQmCC"],["Оранжевый бетон",305024,176.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEXhYwPhYwLhYgLhYgHhYQHhYQDgYQDgYADfYADeYABcZ7U/AAAAkElEQVR42gVAOw6CMBj+YtKkzC6MpAbQFVLEC3iAlh/qyIApmzGpjw3FIq4OntcglNrXa3Jwh0i4cp6QWml6X2dY2GdMU/DAfPLtYLRCtVrecx0PIM2TPpEN2CCJ5fkFjc+srH4KprDyu9sf8fpYfU1phOGtGWexAUVxyM1tgtmeO+6og1kwJcq3REFBTYqJP2c1Jw0caP6aAAAAAElFTkSuQmCC"],["Фиолетовый бетон",303453,175.61,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEVlIZ1lIJ1kH5xkH5tjH5tIWwSYAAAAZUlEQVR42hXGwQ0DIRADQEMF2EcB2KIClALCKv3XFN28Bop266OB4/TaS3hmYotQjeByYjD6HRJmm54JoLBHQm9XIhZ6na3n84VM5lp4lukoKGfdruDY0xxChcOyoHqzLmx6ifoDrGINqmnYTMAAAAAASUVORK5CYII="],["Голубой бетон",303168,175.44,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUmisglisgkisgjiccjicYjiMYjiMUjh8VX0JBrAAAAgklEQVR42g3JMQ7CMAwF0C8qwdxYZYZYSefWirvDCdwoYiWKyAFA3B/e+kAnaXm3ERemlSwWcF2LHsijt81N5p6QOarIOkD1nJWmI2x0ohYYxJznaAwLL4q7FEhw33v4V2mDmz/VQ/w1vNkrtuS6pAdhuMWwyCLYiVPPviIpyzLG/AMFzhlgE8vGpwAAAABJRU5ErkJggg=="],["Жёлтый бетон",301677,174.58,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEXysRjysRfysRbysBbysBXxsBXxrxXwrxXwrhXvrhXD2HPkAAAAkklEQVR42gVAsQqCQBj+oLC5FMzZF1AMxa3hursHcGlLOH51VdPaFERrPBLRtw2I8ZNb1o3jerfnZzcEsM5FTFGRomzmZFmTGoodjUvGWrj88HacvIMhH27bmhxuSpyIQsRe+ZWvLAbtNzUKkSEizXSgJ/xk7620mQhthyWW3KGpJhr7iTDMOVfa91GflqJSIvwD1c0raxpGM6gAAAAASUVORK5CYII="],["Розовый бетон",301632,174.56,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEXWZ5DWZpDWZo/WZY/VZI7UZI7UZI3TZI2dzLZ5AAAAfUlEQVR42g3HMQ7CMAwF0I9C90a2OnOEWnbCWsspM1U5QCPgAEjcX/C2h3fmiSI3hFdaVM4QWybdi0MKc9xHRQtZiS0hVJvpVuFzXvk/pJMpf9sHQocJK0E9UUtxxdALS30aYnbJPTaEWe6kBDJjcX7B7KF998ARA40Xvv0A1nMY3+6doQkAAAAASUVORK5CYII="],["Лаймовый бетон",301632,174.56,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEVgqhtgqhpfqhpfqhleqRheqBhdqBhdpxjEAqRqAAAAgUlEQVR42gVAQQ6CMBCcBOMHNHzAD4CL7Rl2uz2bmHhFW8pZ2rTfNwgXx9NeBKKyHEYqYv6xLfsDg8oQrNwh3eJYKaHGqnnzPbw7bm8KFr5fNDeyaC6PqbMnmJmuHx6f2HjiwJOHIR9tLS8EoXlVUXx5LY3rjPMWUig0oEWtxjP9AXn3JaeDd/VpAAAAAElFTkSuQmCC"],["Пурпурный бетон",301568,174.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEWqMqCqMaCpMJ+oL56nL56nL51ExY+9AAAAb0lEQVR42g3JsQ3DMAwEwKcI9yIN9eQL6SN6gawgB9l/lfjaA027czmsI3x5QmjNygR9Nd1VCc4z2nU02Ps+nErgfurHF6CfpNMgpyuXBoAon7ExchTdnpKZ7XttHNpjpjuGMBhGZJbNCAGN1Nz5B7hSDbwl/gk8AAAAAElFTkSuQmCC"],["Бирюзовый бетон",301504,174.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUXeIkWeIkVd4gVd4cVdodQeJ8KAAAAYklEQVR42gVAARECMQzLBgaSq4A11MBPwTrwr4mD8246G7VFOQMpuuyAmqs4iWnPlAs+7ieXwFDpBPHKj78louQK3YtzvfO0QGVNvwfSD90eqHvbvxTEHqIXVHQ1jbAcbP8BhZYQN7AdVYEAAAAASUVORK5CYII="],["Синий бетон",301376,174.41,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAADFBMVEUuMJAtL5AsLo8sLo4a/XV9AAAAW0lEQVR42gFQAK//AGqlmokAlpqZSQDRVZjqAKmpZp4ACWlpRQBaWmmpAMph1noAqlWpZgBmdclVAKqtlFUAZaaa2QBlZhlaAFmp7pUAWaZVqQArtmqlAKkpabg7UCEMDMyluQAAAABJRU5ErkJggg=="],["Красный бетон",301248,174.33,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEWPIyOPIiKPISGOICCNICCMICD2TKWaAAAAbElEQVR42gVAARGEMAwLh4HfigDWIICmewHbFIB/MRy4OGaoQVqDdnQ8iuUaiU7LrD0Rad61OVTlNrmB7FaSL552vd0a0f3+1VzCZlLebUA61yhOHHtxDwbOqis0BzyiZs4TtOr3vhJeppN/fhSrFNuFnA/jAAAAAElFTkSuQmCC"],["Редстоуновый факел",278213,161,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXUlEQVR42mMYBTQEfxkY/iNjsgz4X17+/7+fHwUGbNjw///16+QbAMLrYV4gB0wtdfsf6qr3n+yAnF8f8N/JVIkiA+AuGBgv5Iab/bc1kKXMC9Z60pS5wFxLHK8BAFVXP1qI6bjtAAAAAElFTkSuQmCC"],["Чернильный мешок",270527,156.55,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAcElEQVQ4jWNgGDnA1CTwPwyTpXliRvz/vT2NYJoiQ7wcvEg3AKQBpNHKygWMiTIA2c/JycX/K1ML4YZISBvhNgBdEwyHhaWADSCoGaQRl2aiDAA5EaQBhGGGEaUZ2RCQQmSDQHyiNCMDmCaSNQ49AAAG5XX3ewANhQAAAABJRU5ErkJggg=="],["Незерские кирпичи",263202,152.32,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEUwGBxEJCo+HiQ4GB4pFRkhERQZDRCSXrt5AAAAZElEQVR42l2LUQpEQQjDYmu9/5GXkRlYnhDTn6BSVFWSch6NxwB4tKID3ayBmSQz88z2diRZcpABmLpm3R1Dmw6vf8apcspebJhDrRfipbO7OfU/bFlVx+fBLW2Gve47WDOf+wF11gLnBCajwgAAAABJRU5ErkJggg=="],["Красные незерские кирпичи",232357,134.47,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEVEBQdzFxprExdWDhA5BAU0AQMuAAHb7fpzAAAAZElEQVR42l2LUQpEQQjDYmu9/5GXkRlYnhDTn6BSVFWSch6NxwB4tKID3ayBmSQz88z2diRZcpABmLpm3R1Dmw6vf8apcspebJhDrRfipbO7OfU/bFlVx+fBLW2Gve47WDOf+wF11gLnBCajwgAAAABJRU5ErkJggg=="],["Алмазная кирка",217490,8055.19,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEUAAAAz68srx6wnspqJZydoTh5JNhUOPzYoHgsIJSBDqdTeAAAAAXRSTlMAQObYZgAAAEZJREFUeNpjwArKywvANLuQsXoqmFU509iDAQKSLCE0W4TRBDAjpWHyBIgAw+QJEAGGSRMgAgwTJ0AEGDihAlAtUEYHms0AO88PQ5cytswAAAAASUVORK5CYII="],["Морской фонарь",205016,118.64,"data:image/png;base64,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"],["Рычаг",187861,108.72,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVQ4y2NgGAWDHNTW1v4vKCj4T7YBDQ0N/4uKisg3YGqp2//ccDPyDZhfH/DfyVSJMgNCXfUo88LAGgAKQFsDWcrCwFpPmjIXmGuJ4zUAAAyeKSk0n4hVAAAAAElFTkSuQmCC"],["Белый бетон",169386,98.02,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEXR1tfQ1tfP1dbO1NXO1NTO09QIXJTIAAAAX0lEQVR42hXKUQHDUAwCQDoH8AwUoiDJ6t/a1vs+lA7DCOOTkYVRVW8v2nvt3IHIqmFwa/zsI0yaUQfZr6gULJ33IcdMzeA6k2036MmfMIfVVxbd9PojcCy1F3vYRfsHm9IQVBpHrRUAAAAASUVORK5CYII="],["Светло-серый бетон",169088,97.85,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAACVBMVEV+fnR9fXN8fHK14QTQAAAAWUlEQVR42mMQY+1UYlAVXdbA0BgY5MEgGBCoyJAUFTaVQXFlSAiD19JQRQZRMbFUhsBIziCGJWIhLAycrgKJDJ0ijbMYVjq5qTAkqYV2MkydKCLJMDUxTAQA96QThvYQOAsAAAAASUVORK5CYII="],["Зелёный бетон",168512,97.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEVKXCZKXCVJWyRJWiRIWiTL7okLAAAAYUlEQVR42hXLwQ2EMBADQJNrADsUgM02sOkguv57QnxHGsTx4hlMDdkitphD1w0zunsUfk/PMEakizYhJW4ZNaPHbkiUQyORyATe0kgWtvOnvUGnyXxdVpGosFpZ6POjIy/dXw4Jr5SseAAAAABJRU5ErkJggg=="],["Серый бетон",167232,96.78,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAACVBMVEU4Oz83Oj42OT0EFlGzAAAATElEQVR42g3GwQ2AIAxA0T+OizhCm9CzNKn7lAh3SGRKfadH0VlwC2ONMZHXA4994J6btL0QbYqO0mkqN6k9qWnJH+UMeSi1Tq685AOmCh1950HYVwAAAABJRU5ErkJggg=="],["Белая шерсть",164460,95.17,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAeFBMVEX+/v79/f38/Pz6+/v6+vr5+vr4+fn3+Pj19/f19vbz9PXy9PTw8vLv8fLu8PHs7+/r7u7p7Ozo6+vm6erl6enk5+jj5ufh5ebh5OXg5OTe4uPc4eHb4OHa3+DZ3t/Y3d7X3N3W29zV2tvU2tvT2drS2NnR19jQ1tczQ8RuAAAAy0lEQVR42g3FWWKEIBAFwGemIcqiiILSYXBwIfe/YVI/hXf6FN9nNuo+nDtOzBaQKsRycvytaYWkuHQ0RUVad1AWcxoo7p5yIJoTBOya5364GzuufX/cqM8P5fZOuaV4cdkAfA/er07CBEBNSOk/Q6LwQMa+BJSuLEzeOfLlw6eCwybbHcZsgUUDEC+lQMq8ZHTWHzOOPI5p73XJbJ9ns9hTu0VXm++dBuwFbToI5WJbNK0LAd3XHMjZAZJ50nvBmcVUdurWZETJkv4AY2cRClVT2JcAAAAASUVORK5CYII="],["Чёрный бетон",158687,91.83,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAADFBMVEUKDBEJCxAICg8HCQ5GCpt0AAAAW0lEQVR42mNpVtn+mWU9tw4HS9WGtnyWnZ1JriwtsW9VWRQ/ZPuxnHxxSozlS7dfJcvZ42LzWLwV355mKWdSymHpV0rpYWHs323IMiXeVY6FYU70TZaHZqs/AADNlR6Ejkkl5wAAAABJRU5ErkJggg=="],["Зелёный краситель",154996,89.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEUAAABjhi5Kaxg2UQ0sQgsiNQXVJ5zKAAAAAXRSTlMAQObYZgAAAFlJREFUeNpjQAUsMIaTC4QfIuwUAOY7iiiDGCwqQo6qIAFHIRchU5CAoIqiEEiNs5CToIoqWKugsJMokOFiJOQkaMrAwGKkpKIoBNIdGhqkHMoABqGhDNgAAPx7Cy27iddcAAAAAElFTkSuQmCC"],["Порох",151420,87.63,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAACKiopycnJUVFRQUFBJSUk+Pj4tLS2khWRQAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA9YHKAMZxWogKJqAZjhJGQYDhZQUlR1BQk5C5kKB6WDZIyETENAcqWKykGhIBH2IFPXMLC28tSwcgYwKC/HaiEAtf4MFvnbFVwAAAAASUVORK5CYII="],["Жёлтый краситель",143790,83.21,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAAD28JHn5yrVsiO1kBqOaxN2XRpmvh7YAAAAAXRSTlMAQObYZgAAAFJJREFUeNpjQAWsMEZQAoQfKgRhhCo5gRmsjiYqbmAFKk4mZiABZUdlsFSgipGJshtIxsnZSQUkFexoYmICYrCZGDs7g7WnmRinMYBBWhoDNgAAiNkNQDee3X4AAAAASUVORK5CYII="],["Сахарный тростник",135655,78.5,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAACX9UR8zDVgoChHgh47YxgqTA05cuPmAAAAAXRSTlMAQObYZgAAAFJJREFUeNpjwA4Y1SC0mmICmGYyEVFQBDGYnYSThMBiiqaKZmAR4WA3sICxqVKqEZB2MQlWdk4DMlLcjMxANANLignEGLYUNzANFAIKQIRQLQYAwrcKiGdI1UwAAAAASUVORK5CYII="],["Красный краситель",132837,76.87,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAADvbWLSRD+oLEeOJjyBKTV5HCfUIrZ6AAAAAXRSTlMAQObYZgAAAFFJREFUeNpjwA9YEyBUaJAbG4gRqCKokgQSCzJyMhFUA0k5Kjs6ioGkhFQEFc1ADCUTIScQI8jYRcnZDchgc1FyMgGblKzsnMYAAmxpaVgtBAABiQvTjKCZ5gAAAABJRU5ErkJggg=="],["Паутина",132160,76.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAADFBMVEUAAAD////k6enEztJgv/InAAAAAXRSTlMAQObYZgAAAFlJREFUeNpjOMDgwMwgwJfDwsBd4CjAwMR4oIGB2V1JgIFHkYODgeOYEA/Dy6kNzgwGTlHPGXgsDZwYWBRZPBiYhEx5GJj7DmxgYJHgS2AQ4NvAwnCAhYEZAEqwDttpVNzkAAAAAElFTkSuQmCC"],["Кость",131383,76.03,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEUAAAD///38++3o5dLLxqV7fmuVDo9QAAAAAXRSTlMAQObYZgAAAEBJREFUeNpjQAUsJlCGs2oAhOEkZAplKLtClCiFBkAEVBmgAgEMKAIuUAFjQYgAs6JgANR0YahSVxMogyEU1QEAGS0HkMqcmpYAAAAASUVORK5CYII="],["Кожа",131358,76.02,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAADXa0PGXDWeSSqJOyVUJxY9HBAAIhqkAAAAAXRSTlMAQObYZgAAAF1JREFUeNpjQAahoRCK1VAlAMQMDhIUVjUDMliVDAWVE0AMQ0NhFRCDIdBJyIwBBIKVoIwgZSE1FAars7KySQKIoaSkpAJmKBs7K4MYIWYpbsluQEZYAlsCWxrCCQDKKA6WKugWewAAAABJRU5ErkJggg=="],["Проигрыватель",130240,75.37,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEWUXUF7UDlaPClaNCA1LyspKCAYFRRILfkKAAAAWUlEQVR42mMIdQl1cXF1DWUIVhRSUhJUMmUIEmAQUmRgVGFwYhRUDRIUgDCSBAVEGIIYBdVQGY4QhgoWhhOEIQpmBEEZqkEgXU5QK8CWCgopmTKEhriAnQEAeokTOEbIKEMAAAAASUVORK5CYII="],["Огненный стержень",130215,75.36,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAb0lEQVR42mNgoDfYnC35f3YY+3+yNK/Ilf7//7Pu/52TZf5PNWb4T7LN/3/UgTWvsyFRM9hmoOYb69T+748ix2aos0nWjOxn8jRD/UyRs0kOMLDmgwwUhPaA2LwxWoD80IbZTlYigQFQuibZ2dQCAG4MefYDQI0dAAAAAElFTkSuQmCC"],["Незерский нарост",130198,75.35,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXklEQVR42mNgGAVYwT57r//LVA1AmAFEx4hKgTDxBkA1gw0AafYTFANh4g2AaUK2HdlQopwP1Qi3HSROlFdAGmCacRlGVBggG0RyICLbRlYsIMcE1CDSYgHdFcMcAAAMflPjVS1cZAAAAABJRU5ErkJggg=="],["Перо",130097,75.29,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAX0lEQVQ4jdWRsQ0AMQgDs/8AjMMSDJSXi5MoManeEh1nG3HO71RV99lgbSIwIq60giUM7BakZ6YHkyxQBmOYReoCj+r3RRsmtSeP7yax39w1MgG0awP1yqt/00Jjgxt9z1vednhJVDEAAAAASUVORK5CYII="],["Кремень",130054,75.26,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAjElEQVQ4jc2S0QnAIAxEncAZpP92Al3DdVzHLS0nHIT2kLRfFQ5p8D3TYAi/X0dKk/kE11LmmfMSxBj9EsJMa80vAIxbCSK9d59EwWOMtaO2Fai2AfObcimxA0PYNmEOcisgjCiYkbOwAkIKRg3yhwCF+29YmEIJW4mFbUfut8BO7K2M+yHhoIoLfrsup8O3xfYwaLEAAAAASUVORK5CYII="],["Книга",130036,75.25,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEUAAADW1ta3t7eZmZlbW1tlSxdUPhNSLhBEJQoxIQQWEAXuGgy6AAAAAXRSTlMAQObYZgAAAFhJREFUeNpjQAEzJ0Dp0kwoHRo6AUK3hkYC6bLQ0IjQsAkM01MjQoFCnRCZ0A4HhpnqoUDayIBhuVAZkFaewcBVqA6iVzEAhSA0UEi5A0QDhSA0UGgVigsAYf4glv1MND8AAAAASUVORK5CYII="],["Чародейский стол",129984,75.22,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEX////D+/Gi9udK7dEszbGiKSl0HTJ/ByhYFixrAC8DkiHoAAAATElEQVR42mNgFJkJBI4CDELKpaGh4UaKCIazeWhYamixCcP00rCOjtTwSoapoRkdHW2hkUBGBxCAGGEgRiqcgZCCK4ZrRxiIaRfMGQCJpTAVX3ynKQAAAABJRU5ErkJggg=="],["Поводок",129922,75.19,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAgklEQVQ4y2NgGHSg1U36/7pibxS8LN32P0icaM0gGoTj9AXgmChDQAphBpAih6IIpABkG6kWEGUITBykhqBXYP5GxrAwImgAukEwV21dMf//stmTiTcA3TCQ5qKEkP8UpQ+ybCfaAFwhD0uNBG2HRRNyEobZSpTTuwviUZIv0RopAQCshpyomRT3NAAAAABJRU5ErkJggg=="],["Незерский кварц",129736,75.08,""],["Яйцо дракона",129665,75.04,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAACVBMVEUtATMQEBAICAxZr2Z4AAAATklEQVR42g3HMQ6AIBBFwVd7EzkOhYmUFibscSxI2E4SCPxT6nSDNEROcmxNMXdzZrCC++aUGpxRraH/SClQmonnujvRyiJmDby/4jy6Pj8UIWcnjtA6AAAAAElFTkSuQmCC"],["Розовый краситель",127360,73.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD6y9f3tNbtp8vbi7TLeKOcTJaANlxXoxLvAAAAAXRSTlMAQObYZgAAAENJREFUeNpjIBKkpUFpZZNyEM0mZKgSUgBkJBorGbuaAxlJhspGru5ARoqysahzOEiNi5JLaAFIdblzSDlEf3k5fnsA6o0LXKmOh1YAAAAASUVORK5CYII="],["Костная мука",126076,72.96,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAAD////q6uq5uct8ep1ZVX9ERWVz8uxoAAAAAXRSTlMAQObYZgAAAG1JREFUeNpNzjsOhDAMBNApNvTxShyAT3oUQ58YUQe4gAvE/Y9AiJDAjZ80Uww+l55v+gRTYMe0acZG0g839pltcBk/G0mWEkXPXoG1+0sghWlDwyRaypEnwDiKLBnQg+WoM1D5qXI3cCr03XABSSgQWvrcUFkAAAAASUVORK5CYII="],["Пурпурный краситель",121759,70.46,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAADllN/betXLacW+XLiuT6h5P5JrIWZhsEhwAAAAAXRSTlMAQObYZgAAAENJREFUeNpjIBKkpUFpZZNyEM0mZKgSUgBkJBorGbuaAxlJhspGru5ARoqysahzOEiNi5JLaAFIdblzSDlEf3k5fnsA6o0LXKmOh1YAAAAASUVORK5CYII="],["Лаймовый краситель",121671,70.41,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAACs5TuD1Bx2xhBlrAlamggzZyghRxpyJEKxAAAAAXRSTlMAQObYZgAAAENJREFUeNpjIBKkpUFpZZNyEM0mZKgcUgBkJBorGbuaAxlJhspGru5ARoqysahzOEiNi5JLaAFIdblzSDlEf3k5fnsA6jgLW6CVrKQAAAAASUVORK5CYII="],["Голубой краситель",121151,70.11,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAC51v+PufSCrOdvm9tQgs49ZpoeQXOXgZ4cAAAAAXRSTlMAQObYZgAAAERJREFUeNpjIA6wpbElgBmJqknuYAFVV0XVApCASpCJaziQkeSqLBQCYqQ6mYSEghjsIUKuoQUg1eWhoeUMYFBejt8iAB2lDC47htGZAAAAAElFTkSuQmCC"],["Фиолетовый краситель",121083,70.07,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAADKjtGwZNikU86MObyCMLJULZZRGnHu8owBAAAAAXRSTlMAQObYZgAAAENJREFUeNpjIBKkpUFpZZNyEM0mZKgSUgBkJBorGbuaAxlJhspGru5ARoqysahzOEiNi5JLaAFIdblzSDlEf3k5fnsA6o0LXKmOh1YAAAAASUVORK5CYII="],["Серый краситель",120783,69.9,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAACop6eXl5eEhIR2dnZpaWleXl5VVVVBQUGqq22RAAAAAXRSTlMAQObYZgAAAENJREFUeNpjIBKUl0NpZZMOEM0uZKiS2gBkFBorGbtZABlFhspGbh5ARomysZhzBkiNi5JLWgNIdYdzSgdEf0cHfnsANJIMfjPNhhkAAAAASUVORK5CYII="],["Наковальня",116391,67.36,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAcUlEQVR42i2OsQ1EUQjDGCuNm5S5jvLtP8jpAw2So8SiwE7ee687hsLpHuxJCpIMvZcOhT18GxeJr9LppoQT/7qTGFTD4I9taRzJnHRQMYlPnXXM3PeYwPZJmGDQi6gkgfCiNA0jcdPSJsPb0Gp3IP0BMSFEiD54mEoAAAAASUVORK5CYII="],["Тотем бессмертия",115013,4259.74,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEUAAAD9++747qXq24TRp11B5n/Fh0IAu0agWyOFQA8RGs9sAAAAAXRSTlMAQObYZgAAAGZJREFUeNpjQAIcHR0NYEazsbEFmDFZUMkSzJjiZOIJZkwMcYwEM6YWqlaCGdOcTDLBmjuTzWYADeAwmeyWkpkygYFhZpOQscdMsIEuLplgxTM6OjrBDE63tAlQRgqEwTBzJgMDAwCBcRls3IDM1wAAAABJRU5ErkJggg=="],["Обсидиан",112749,65.25,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEU7J1QnHj0QDBwGAwsAAAFbDTSxAAAAaUlEQVR42gVAARGAMAj8mUA3AzhYAOUJoED/TB68Ut/xNLiFb9wVhfPpaybePs3KHJ+sqmRCVpCNBbG9+ekJvySq3hPVZI7qgl56aBihTmPph+Cyu4ng3kJ2vRSHMoQ+8FGHLU9o5FwkfyEoFb7iY82bAAAAAElFTkSuQmCC"],["Светло-серый краситель",85229,49.32,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAADZ2dnIyMi6usGfn7NYVXs9PUwmhz4fAAAAAXRSTlMAQObYZgAAAE1JREFUeNpjwApYAyBUaKApmBGoohwAYTgaq4FlhIRMVNISgKwgZSdjJTcgI9hEUcjQDMQQElRUBomwGSspmySAlKc5m6RBTE5LY8ALABsyCuTRKvcoAAAAAElFTkSuQmCC"],["Какао-бобы",72234,41.8,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAACXZ0ZwRCVMKxMwGgqFR7udAAAAAXRSTlMAQObYZgAAAEZJREFUeNpjIAAYBaAMQxUIX4HZBMwwMmBwADOcHZQZwHIsTCJMIgwMDEwKLA5MJiCGMAMTWBGzCoMiRLELizKIAWZitQ8ALQUExfBLcFMAAAAASUVORK5CYII="],["Оранжевый краситель",71073,41.13,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAAD0sz/mnjTbiyrOeyK0XA2SRgwxOXKPAAAAAXRSTlMAQObYZgAAAFBJREFUeNpjwApCAyA0q6IplCHkHJoGYoQoOxsbJQAFhF2MndWAAoHCSkImYIaSoZCJGZARrCIkYuwG0mQibOKcwAAEiSpAARBgS0tLYMAHABxlCwjRlolaAAAAAElFTkSuQmCC"],["Бирюзовый краситель",70949,41.06,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAABLn8E8jrAtfJ0jb48cYYQXU2kNS2cNQ1rfzo9VAAAAAXRSTlMAQObYZgAAAE5JREFUeNpjwArYGqB0kgcbmJEsGpLSABIwUhZy9QAxFENDQiKAjERTIVNlCxAjSFlVBCSS5GSi6gpisDs5hYSCTepwCelgAIOODga8AADo2w4IN2D2cAAAAABJRU5ErkJggg=="],["Лазурит",69819,40.4,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAB0l+paguI0XsMcU6gaPY8SQIsFJGOODZ+qAAAAAXRSTlMAQObYZgAAAFJJREFUeNpjwApYQ8MhjBAlkwKwgJGwmzuIEayskmIOYgSqmCSrgxhBim7GIAariXKyUQFIiZCbkQuIEaacYgzWVJxmBDGmxMi9HGwue3kBdpsB0E8OaLzNyPgAAAAASUVORK5CYII="],["Элитры",69423,2571.22,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAACPj7OMjIx/f5hzc3Nwbo1paWlLS0s1NTXBGAVdAAAAAXRSTlMAQObYZgAAAGNJREFUeNptzbENgDAQA8DvnBY2ADaAMEEUMQAJE4BESUUoXYW1+VDnpbevs9QuPW/626VkVXAN0dhLMHZEO1DQT8TUK9xMrFZhPRGcYo9EXChyBxp/ikjeaI4Co5FZwPKV6Q9t5hZq0HxRVgAAAABJRU5ErkJggg=="],["Ведро лавы",67693,2507.15,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJ1BMVEUAAAD////Y2Njk0lyoqKjjjD+2jHuWlpaff3hycnLMRih/Piw1NTWgo7oyAAAAAXRSTlMAQObYZgAAAGFJREFUeNpjQAI8Z84cANNH27LWgFgnFpsGR+UAGaeCg01N1wAZR3YFL7aqATIOee/eFQlmKKm4r/QBMRRV3GeCGEcUoSInQSIgNTxANdMPgBhOKuVABkiRSmUN3FIkNwAAVOgi6ao+E70AAAAASUVORK5CYII="],["Оранжевая шерсть",66942,38.74,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAflBMVEX5kyv5kCj5jif5iiX5hSH5hCD5gh75gB35fxz4fRv4fRr3exn2exj1eRf1eBb0dxbzdhTzdRPxcxLxcxHwcRDvcQ/ucA7ubw7tbgzsbQzsbQvrawrqawrpagnpaQjoaAfnaAfnZwbmZgXlZgTlZQTkZAPjYwLiYwLiYgHhYQDuMk9lAAAAzUlEQVR42g3FW2KDIBQFwKP1QpWHIgqKlGBUSve/wWZ+Bq/wzrZPUYlyGnM+mDXAhfP5if7vDis4+aWlyQuSsoHQmMNAfreUHNEcwKDXNPdDqYeJV9+fBXf5oVRfIdXgn5g3AN+DtavhUA4QE0L4pIjlOJDSHYOQ98FU2g8fH+veFw638VrcmDSwSACsEwIkVMe90faccaZxDHsvczp0+d009lALa69qeyMB/UCqBkwYXxdJ60JA+zU7MnoAj8ck94wnsSnv1KxBsZw4/QMHxxI2mhVChwAAAABJRU5ErkJggg=="],["Розовая шерсть",66883,38.71,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAh1BMVEX0ssn0sMf0r8b0rMT0qMH0p8D0pb70orz0obv0nrn0nLf0mrX0mLT0lbL0lLH0krD0kK30jqzzjKrziqryiKjxh6fwhKXvg6TtgaPtgKLsfqHqfJ/pe57neZ3meJzldZvkdZricpjgcZffb5bebpXdbZTcbJTaapLZaZLZaJHYZ5HYZ5DXZpCMOy9bAAAA0ElEQVR42g3FWWKDIBQF0BvrgyqDIgqKlGCcUu3+19ecn4NneGVbpajEuRiz7Og0wIXzeY/+bwsDOPm+oNYLkvIBodGFmvxkKTmiLoBBD6mr6vOeTVyrajmxvX8o3c+Q7uCPmEcA37W1g+FQDhAtQvikiOVYk9Ilg5DbzFSaZh8P614rZjfy63RN0kAvAbBSCJBQJfdG26XDkpomTJXMadbv31FjCtfJivW2lZGAPiDVA0wYf/WShp6A4qtzZHQNHudWThl7Ym2e6DEExXLi9A8arhJZyTQ/VwAAAABJRU5ErkJggg=="],["Лаймовая шерсть",66882,38.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAb1BMVEWGzCZ/xh5+xR18xBx8wxt7wxt6whp5wRp4wBl3vxl2vhl1vhh0vBhzvBhyuxhxuhhwuRhuuBhutxhtthhsthhrtRhqtBhpsxhoshhnsRhmsBhlrxhkrxhjrhhjrRhirRhirBhhrBhgqxhfqhheqRiQCqUtAAAAx0lEQVR42g3FWWKEIBAFwGemIcqiiLI0g6NA7n/GTP0U3vlT/VzYqH45dzXsFpAqxNo4/j35hKR4TLRFRVpPUBZ7XigmTyUQ7RkC9iz7vPTBju95vjqeXqiMdy4jx8Y1AfhdvD+dhAmA2pDzN0Oi8kLGvgSUfliYkjhy8+Fzg0OSo4e1WODQAMRLKZAyLxmd9deOq6xrTrOuhW0fySLl0cV0Dz87DdgGbSYI5eI4NJ0HAdPPHsjZBZJ506miFbHVRNOZjahF0j8SFRB3KHqPyQAAAABJRU5ErkJggg=="],["Фиолетовая шерсть",66880,38.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAflBMVEWXQ82NNryJMriIMbeHMLWGMLWFL7SEL7OELrOCLbKCLbGALLB/LK9+K659Kq18Kq17Kax6Kat4KKp3J6l2J6h1Jqh0JqdzJqZyJaVxJaVxJKVvJKRvJKNuI6NtI6JsI6JsIqFrIqFqIqBpIZ9oIZ9nIZ5nIJ5mIJ1lIJ1kH5w2XdAIAAAAzUlEQVR42g3FSWKEIBQFwNfGD1EGRRQUCY2NA7n/BZPaFN7hk22XohL3YcxxYtIAF87nM/rfEhZw8nNDoxck5QtCYwo9+c1SckRTAINe0tT1d91NLF133CjPD6X6DqkGf8W8AvjurV0Mh3KAGBHCf4pYjj0p3TIIWXam0rb7eFn3KdjdyuvthqSBWQJgrRAgoVrujbbHhCMNQ9g6mdOun2fV2EK9WVOq7YwE9AWpXmDC+DpLWmYCmq/JkdE9eNxHuWWciY15o9cSFMuJ0x8EkxIy3xhT2AAAAABJRU5ErkJggg=="],["Бирюзовая шерсть",66880,38.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAbFBMVEUWm5wWmpsWmpoWmZkWl5gWlpgWlJcVlJYVkpUVkJQVj5QVjpMVjZMVjJIVi5EVipEViZAViJAVh48Vho8VhY4VhI4Vg44Vg40Vgo0VgY0VgIwVf4wVfosVfYsVfIoVe4oVeooVeYkVeIkVd4gsypw2AAAAw0lEQVR42g3FSWKEIAAEwNbYhE0RBUXAUcj//5ipS6GmT/WyZKPa7dz9YrWAUCHWN8e/J+0QjNvIJSpqPUBZrEkynp4lkGsCYfeyStn65fIj5d3wtMLSayo9xTfXA8Cv9H53AiYAakFK3wxZs6SxE6H0c9GU84r59eHz4AqH6C3MxQKbBsBJKVCZSURn/b3iLvOcTqlruWxrh8WZeuP4dC+dBuwLbQZQudg3zX0jMP6sgc5KiHwt+qx4C5d6ctiTYS2C/+atECaMkIyrAAAAAElFTkSuQmCC"],["Синяя шерсть",66880,38.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAclBMVEU+TbI8RKo8Q6k7Qqg7Qac7QKY6QKY6P6U6PqQ5PaM4PKI4O6E3OqA3Op82OZ82OJ01OJ01N5w0N5s0NpozNpozNZkyNZgyNJgyNJcxNJcxM5YwMpUvMpQvMZMuMZMuMJIuMJEtMJEtL5EtL5AsL5AsLo/Hb5GnAAAAx0lEQVR42g3FWWKEIBAFwKexIWyKKCgNjgvm/lfM1E+h5k8NqrDVz+H9cWF2gNQx1YvT35lXSEpLT1PSZEwH7TBnRWkPVCLRnCHg1jIr9bzs+VTqeHC2QuWtubw53Vw3AL8qhNVL2AjoCTl/syQqK7JuENDmZGHLzonvED8nOG6yPXEsDlgMADFoDdJ2kMm7cMw4yjjmXZla2LW2Oey5PaI/36C8AdwNYzsI7VNbDK0LAf3PHMk7Bck8mb3iKmKqO3VrtqIWSf9BBhDS7lUFRwAAAABJRU5ErkJggg=="],["Пурпурная шерсть",66880,38.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAeFBMVEXWYNHSW8vRWsrPV8fLU8LKUsHJUL/HTr3GTbzFTLvFS7rDSrnDSbjBSLfBR7bAR7W+RbS+RLO8Q7K7QrG6Qa+5QK+4P663Pq22Pay2PKu1PKu0O6qzOqmyOaixOKewN6avNqWuNaStNKOtNKKsM6KrMqGqMaCpMJ+BQQvFAAAAy0lEQVR42g3FSWKEIBQFwKfxQ5RBEQVFaJwg979hujaFT7iy7VNUopzGnA9mDXDhfH6i/7vDCk5+aWnygqRsIDTmMJDfLSVHNAcw6DXN/VDqYeLV92fBXRKl+gmpBv/GvAH4HaxdDYdygJgQwjdFLMeBlO4YhLwPptJ++Phad1043MZrcWPSwCIBsE4IkFAd90bbc8aZxjHsvczp0KVsGnuohbVXtb2RgH4hVQMmjK+LpHUhoP2ZHRk9gMdjknvGk9iUd2rWoFhOnP4B3ccR7P3hW8IAAAAASUVORK5CYII="],["Голубая шерсть",66869,38.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAhFBMVEVOxedNxOdMxOZLw+ZKwuVJwuRIweRHwONGv+JEvuFDveFCvN9Bu98/ud4+uN09t9w7tds6s9o5sdk4sNk3rtc2rdc1q9Y0qdUzp9QyptQxpdMwotIvodIun9AuntAsm88sms4rmM0qls0plMwok8snkcsnkcomjskljckkjMgki8gjiscAuYysAAAAz0lEQVR42g3FSWKEIBQFwNfGD1EGRRQUCY3tbO5/v6Q2hXf4ZFulqMS5GLPs6DTAhfN5j/53CwM4+b6g1guS8gWh0YWa/GQpOaIugEEPqavq85lNXKtqObFdP5Sed0hP8EfMI4Dv2trBcCgHiBYh/KeI5ViT0iWDkNvMVJpmHw/rPitmN/L7dE3SQC8BsFIIkFAl90bbpcOSmiZMlcxp1tc1akzhPlmxPrYyEtAHpHqBCePvXtLQE1B8dY6MrsHj3MopY0+szRO9hqBYTpz+ABYyElCxUJm2AAAAAElFTkSuQmCC"],["Коричневая шерсть",66816,38.67,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAclBMVEWDVDKCUzGBUjGAUjB/UC9+UC98Ty58Ti57TS16TSx4TCx4Syt2Sit2Sip1SSpzSClxRyhwRidvRSdvRSZtRCZsQyVrQyVrQiRqQiRpQSRoQSNoQCNnQCNnPyJmPyJlPiJkPiFjPSFiPSBiPCBhPCBgOx/Z8JFGAAAAxklEQVR42g3FS2KEIBQEwB5jE+Ujok+RMDii5P5XTGpTeMdPCUNOVt+n92fF7AClRUpN8nvFFYqydPSiacwL2mGOI2UPzELOEYRb8zyMdzt8uobhvHE9P8ztHXOLUlPZAHyPIaxewQqgPWL8z5IljbSuJ7S5Dtq8H5JqkM+FQzbVbpmyAxYDgL3WoLa9Eu/COePM0xT3wZR8uOfZHPbYbnZXC4M3gKsw9gVqL20xXBcC3dcs9G6ESoc3e0HN9GXna42WJSv+AQTzEGOJgegjAAAAAElFTkSuQmCC"],["Зелёная шерсть",66776,38.64,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAdVBMVEVlhhlefBZdexZdehZceRZceBZbeBZbdxdadhdZdRdZdBdYcxhYchhXcRlWcBlWbxlVbhpVbRpUbBtTaxtSahxSaRxRaB1QZx5QZh5PZR9PZB9OYyBNYiBNYSFMYCFMXyJLXyJLXiNLXiJKXSNKXCRKXCNJWyRhyn6IAAAAyElEQVR42g3FWWLDIAwFwJc0gtosMcZWZIjiBdr7H7Gdn8FbPpqHWoJrmpJemCNgHbNehX8PWWGJlztN7Mj7G1zELCOxZKpMNAsM4lrnYWx9S2UfBm04WqXa31K78Fn0BeB7zHlNFoEBN0Hkv0BGy0ghPgycPzYTqmxczsyfHRu/bG/8rBFYPADzcA7kwsNyillnaH0+RQavdYvt5xUh0pu57z0PyQPxhA83GJe4L57WhYD718yU4ghbtsmL4qpmUqHbKsFotfQHdEsRNM2GfwgAAAAASUVORK5CYII="],["Чёрная шерсть",66752,38.63,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAZlBMVEUlJSkiIiYhICUeHiIcHCAbGx8aGh4ZGh4ZGR0YGBwXGBwXFxsWFxsVFhoVFRkUFBkTFBgSExcREhYQEhYQERUPEBUODxQNDhMMDhIMDRILDRELDBEKDBEKDBAJCxAJCg8ICg8HCQ7sjdmYAAAAwUlEQVR42g3LR4LCMBAEwIZt2QpYVvCMkHHQ/v+TcKpT4S2fnqam3t57jPuFNQDGltovrf+nZBjW/ORSLZ17wAasMrNKYivkKiBCbus030OjHtO03zhHYxtvaUPqpX0DYOaUcjTwBbALRH54sutMH0hYdyp9E616pfI5oGUz4y6vFoDsAJDWgr9kagxpX7G310tkcr1pGGMLEBk3n8dIU3RAuOD8A7SxjuyYM4Hn31oYwwyjujjpuBqXLnxk8ezN8Av+gQ6Fk6kklQAAAABJRU5ErkJggg=="],["Песок",58717,33.98,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEXt68vn5Lvj27Daz6PVxJbRuopf1Q47AAAAZklEQVR42gVAwQ3CMBCzQPyRukEcBqjP/dNzWAC6/ywIm0y2GrH72h47eJ1VdqDpOdqF3FuqCK7BzApOv7N+Nlyx126E+nQYbKl1uCYOWcVLWMWMlSDdfnIJ5EtSBdKN5LdADrnIP0wTGY7btIheAAAAAElFTkSuQmCC"],["Песчаник",54789,31.71,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEXt68vn5Lvj27Da0qPVxJbRuorGrnFYg2saAAAAeElEQVR42gVAwRWDIAz9HSFSHMCU3jXgAMrrHSgZQEv2H6EPwONBRBM45iynZJh1G2qGuRIV0oIUo18kCda+KPPbQZJai3pD1ou+lRRtsATmGfoTZ1E2bC+XqHKC7FqivwZacfcp+4EwBSdHeyItnxJsCKRXX33uf6s5HEM0ovNAAAAAAElFTkSuQmCC"],["Энергорельсы",53617,31.03,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAMFBMVEUAAADzwSrcrimrrKucnJy1kFnJiB2kgEpyeW6HbUVoaGhcTTBSQyhiAgJKAwMxAADfmnsbAAAAAXRSTlMAQObYZgAAAIFJREFUeNpjYPBKYGBgW8LAwOmlG1p5rWUCA4+V3O7djxYfYGCwSOC/wLiYgYHBI4HvAlMzUI2HXnnptWagGi/53ac/tQDVWAnwfmBsYQAyFHgfMILMsciNDL24BKjGQn/37k9LDoCk+C8wgdR4CfBdYAObI1se+mwxUI0HVA3MGQA6BCwlU+VH5gAAAABJRU5ErkJggg=="],["Рельсы с датчиком",53376,30.89,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEUAAACrrKucnJy1kFmkgEpyeW6HbUVoaGhcTTBSQyhiAgJKAwMKRi2DAAAAAXRSTlMAQObYZgAAAHdJREFUeNpjYFBnAIIiBgY29RRjN7egBAZO8RkdHZ2FExgYRBmAoBCIVRmAIBCoRjVr96ptgUA16rMEVVcGAdWIcwmpLghiADK4hdQ3FAHViGaFl28rAqoRnbV71coikBoGIACpUYebk+Zi7FYIVKMKsguoBuYMAABdHTrtg6cXAAAAAElFTkSuQmCC"],["Активирующие рельсы",53312,30.85,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJ1BMVEUAAACrrKucnJy1kFmkgEpyeW6HbUVoaGhcTTBSQyhiAgJKAwMxAACGDk0sAAAAAXRSTlMAQObYZgAAAHlJREFUeNo9zrENwjAURdFbIQFprUxgeQBLLEBEH0/ACvYUv6SkdP1pqJEL+ngoviyR7hVHVw8CQIFD0HjTdOc4byItP8AxVTLgOVdWM/61XHU1E5o8ezIzc/qSGOM9Ok4vUYsZ10W2MsxUhwl7R5f4yWZ8E+lm/jd+Y8QiGhT44e8AAAAASUVORK5CYII="],["Нотный блок",46272,26.78,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEWUXUF7UDlaPClaNCBBKBgpKCBTPsHrAAAAX0lEQVR42kWOwQnAIBAEV9S/4NlAyP0jWECEFKAH6b+VnMaQnd8wj8W9BgkmwBhGd2OU0M5yKB7NWSV69CmyGhVktelvwxAa4m8SWqTV1JIVRt8jRVIjVx0wZJtjfDcekHgVNm6US3cAAAAASUVORK5CYII="],["Красная шерсть",35375,20.47,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAbFBMVEW4NCyvLiavLSWuLSWtLCSsLCSsKySrKySqKyOpKiOoKiOnKSOmKSKlKCKkKCKjJyKiJyKhJyKfJiGdJSGcJSGbJCGaJCGZJCGYIyGXIyGWIyGVIiGUIiCTIiCSIiCSISCRISCQISCPICCOICAm0KgWAAAAxUlEQVR42g3FW2KDIBAF0JvUgSoPZQBHwKjQ/e+xOT8HTT6N51qc6WcI5wP2gDYpt6fkv1siNOX4pi0bsvYF48GyUBammohYoOBj5Xnp4wjlmuez4+6V6mhSh+SntB3A78Icg4ZLgNkg8s2RamUh5ycFY+9DuSpHLg+nz4Uj7Xr0tFYPRAtATcaAjJt0Dp5PxlnXVWS2rR6+991DZHT1vgbPwQL+gXUvKBPyiJZiJOD9w4mCX6DLsVlpeKramtArilOtavoHGXsQkBhgHNAAAAAASUVORK5CYII="],["Вощёный окисленный медный блок",34182,19.78,""],["Жёлтая шерсть",33725,19.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAflBMVEX+2T/+1zv+1zr91jn91Db91DX90zT90jP80TL80DD8zy/7zi37zSz7yyv6yir6yin5yCf5xyb5xSX4xCT4wyP4wiL3wSH3wCH3vyD2vh/2vR/2vB72ux71uh31uhz1uRz1uBv0txr0thr0tRnztRnztBjzsxfzshfysRbysBWUIgadAAAAzUlEQVR42g3FW2KDIBQFwBPrhSoPRRQUKcEoSve/wXZ+Bu/wybZLUYn7MOYomDTAhfO5RP97hQWc/NzQ6AVJ+YLQmEJPfrOUHNEUwKCXNHX9XXcTz647blzPD6X6DqkGX2JeAXz31i6GQzlAjAjhP0Usx56UbhmEvHam0rb7WKz7nNjdyuvthqSBWQJgrRAgoVrujbbHhCMNQ9g6mdOun2fV2EK9WXNW2xkJ6AKpXmDC+DpLWmYCmq/JkdE9eNxHuWWUxMa80WsJiuXE6Q8IyBI4cBbSywAAAABJRU5ErkJggg=="],["Светло-серая шерсть",33538,19.41,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAe1BMVEWdnZecnJabm5WampSZmZOYmJGXl5GWlpCVlY+UlI6TlI2SkouRkouRkYqPj4iPj4eNjYaNjYWLjISLi4OKioKJiYGIiICIiH+Hh3+Ghn6Ghn2FhXyEhXyEhHuDg3qCgnmCgniBgXiBgXeAgHeAgHZ/f3V+fnV+fnR9fXOgL/syAAAAyklEQVR42g3FW2KDIAAEwLVZqjwiohCREkxUSu9/wmZ+Bs/4Kq7PScu6W7ufmAwgpA/lTOHviAsEw9xxDJJKdZAGUxwYVsfsySmCMEue+qG2zaZ33+8VR/1hbs+YWwxXKg8A34NzixXQHpAjYvykyZIGanMjpDo26rxuIV3Ov97Y/EO06u/ZALMCwJuUoNQ3Eaxx+4Q93+9x7VXJm6m/D4M1tsru3VxvFWAuKN2B0oY2Ky4zge5r8rRmgEjbqNaCM3MsK7slapYs+A8lFRCQ7MAzWgAAAABJRU5ErkJggg=="],["Серая шерсть",33536,19.41,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAbFBMVEVHT1JGTlFGTVBFTE9ES05DSk1DSUxCSUxCSEtBSEtBR0pARkk/RUg/REg+Q0c+Q0Y9QkY9QkU8QUU8QUQ8QEQ7QEM7P0M7P0I6P0I6PkI6PkE5PUE5PEA4PEA4PD84Oz83Oz83Oj42Oj42OT1QhdxMAAAAxUlEQVR42hXLS2KEIBAFwGe6o0CLKAyfgCNi7n/HZFa1KrT0bm6uxahxWnt2bAKw8qH1En57OsAU9onWoEjrCUqwpYVCdFQ90ZbAkKNu8zKebMs1z+dAHz9Un5bqk8Jd2gvA9+LcYRnGA2pFSv8Y4lYWMkIMpXtmU2MO5Xb+fSH7F4/hpQqwawBMSoE+KVhx54aziqQ461azjPESxDQGT9fjZqsBuaHNBFY2jF3TsRMwfW2erCzgklcdG3rltUWajmS4VaY/NdUO3P23YP0AAAAASUVORK5CYII="],["Датчик дневного света",32512,18.81,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEXk287f1MXZy7jSwavKtpy+qo5lTzFHPSk8MyKDTTzpAAAAS0lEQVR42mPogAKGNuP0ZLMy4wyGZiZ3Q5ViJg+GZuVwI5Ni5QiGNtf0lLAy1wyG9nIwqEBRbMACU2xKUHG4AcRkZiTFbiDFMGcAAOZRLeuHll4gAAAAAElFTkSuQmCC"],["Редстоуновая лампа",32384,18.74,""],["Рамка",31320,18.12,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAOVBMVEUAAAD////n1JvVwYTKtXe0oGKfiX+diX6biH2XhnudilGTfUKkVTF3ZDKUTCmDSClzQCkmJiYoHgv21EXrAAAAAXRSTlMAQObYZgAAAHVJREFUeNqNT9ESwyAIm3VsToKk/P/HTp1rH/rSGO8gl8DxuI19P8otbx15MGfpQtYTosOhJN0HWe0neAPwTk7RGZl9Sa/my+FAlFQaXGw6CET6OHBGGBENK/JUerCNnkv4b3XOGVKls1bpmA61/tTMxrfrlV80Hwcvkf2iZwAAAABJRU5ErkJggg=="],["Крюк",29190,16.89,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAd0lEQVQ4y2NgGJ5gwoQJ/zs7O8G4paUFThNtAEgDyJCqqiowhhlIkgEgjTD+lClTSHMBSDHFBoCcDdIIwuguIsoAWMDBwoEkA2Bgfovv/+I4y/9kR+eeGUn/QZgiA7ZMiCLfAJBmig0AhQPZBoA0U2QAKAYIxQIAP3V0o50iPoMAAAAASUVORK5CYII="],["Алмазный топор",27479,1017.74,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEUAAAAz68srx6wnspqJZyceindoTh5JNhUOPzYoHgsIJSBnmo+OAAAAAXRSTlMAQObYZgAAAEBJREFUeNpjQAEcDVBGowRUQFgDKmBsngBmLFQOngBmcC03tYLIlU2GMNg9uRZABCYwQAQyGSCgBJcAw0wGVAAAdKIMO6K/xjAAAAAASUVORK5CYII="],["Огниво",26008,963.26,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAnElEQVQ4y62S0QkEIQxE988OrMFvLcIO7MMK7MRvW7C6HCMMiOx65vaEEBXnZRK8rn+vGKMgfhb33keoIRTXWsV7LznnkdUAipDVAFR/1f9rAPomAHltwVr7DOfg6ILDnMUpJTmGrGLnnIQQxBizb3GdPsQQonopZYC+Qu4qt9bGHncqwFwZZ0KPIATAwewGd8cu8HC2zlD9kZ3oAw2hlWg4cmXtAAAAAElFTkSuQmCC"],["Костный блок",25530,14.77,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEXo5dLj4Mrc2cDOyq3JxafDv6HbBBWUAAAAa0lEQVR42gWAARGDMAxFX76BpjUwOBxsEnaTPyyAApIaIJy+q4ONnyL1eS91KGzr2/BL2d1j6SWGm88VzRdlZBOZRhcyPKG5IJ0ClXthhjjDgFQrgrymyGm0QB53RoVpreO+9uwafv/30/oDYGAv7dXXVLkAAAAASUVORK5CYII="],["Рельсы",24320,14.07,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEUAAACrrKucnJymgk2WdEFyeW5oaGh+YjdnUCxRPSRwv0AeAAAAAXRSTlMAQObYZgAAAGhJREFUeNpFjrkNgCAAAC82hM4GN4AFKBxAE2rZACYgkcQVoKNkXKPxufpyOTAAEYTJ1jmfkFMvpYYGCiAAGmADofd1mbeENL306htMAJ6BmxGEyrN1MSHV1Ym/A+brHKt1ISH147wbJ967GQIP7jWDAAAAAElFTkSuQmCC"],["Алмазная лопата",24171,895.22,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAHlBMVEUAAABJNhUoHgsz68sIJSAOPzaJZycrx6wnsppoTh6NJ1OoAAAAAXRSTlMAQObYZgAAADhJREFUGFeVyTkCACAMAkFyqv//sG3Ayu0GgJ+qkh2x51KxdiR7zQGmbleDfBwzazH/9vxiwHWgLn4QANVOSXqPAAAAAElFTkSuQmCC"],["Алмазные ботинки",19441,720.04,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEUAAAAIJSAOPzZK7dkgxbWh++gaqqf///+Sb4flAAAAAXRSTlMAQObYZgAAAEVJREFUGFediEESwCAIA00E+/8flyDW8VhzgN1t7W4k65Q/jnVn8AzedxCy75B4BDtCUAbLN30ojCq08ABAoACpho/+7QV5hQDq80bh+AAAAABJRU5ErkJggg=="],["Алмазный нагрудник",19389,718.11,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEUAAAD///+h++hK7dkgxbUaqqcOPzYIJSASzXVWAAAAAXRSTlMAQObYZgAAAFNJREFUeNqNz0EOgEAIBEGkB/j/j806JmuMB/vE1I34Ua+eRx+J4T46QR3RSgxAqluAocSRmYBqwUx5Qs3Earxhwg0GbeAF8t5QuiqDZW/L1fevJzKqAlDbFhetAAAAAElFTkSuQmCC"],["Алмазные поножи",19383,717.89,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEUAAAAIJSBK7dkOPzYgxbUaqqeh++j///83NLHyAAAAAXRSTlMAQObYZgAAAEhJREFUGNONzkESwCAIA0CDAf//40Y7Rbx0zIFJ9kRrV+lvkDvGiDBzJGgp3KDBEwh4ATNVVJi1/wFnBQv4gvwDvsA3KN+9yAOqewEjR/Ei5QAAAABJRU5ErkJggg=="],["Незерак",18773,10.86,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEWFQkJyMjJlKChXISFQGxtRFRVBFhZSHStNAAAAe0lEQVR42g3JsRGDMBAEwIMK9A8UcNKrABgPud6IHIzJ7VH/NdibLl6XSfwyYUm7j3esUF2vVI3oaDOH0xHUQy8l4UgHxKLiHD/Uyg7D7fpWB4xWo2TCgzZyujBTW5C9wYrdJbcHTi15O5j/FaZtCRNc+udORmwcubrEH0CdFhUpwFc0AAAAAElFTkSuQmCC"],["Бумага",17210,9.96,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAd0lEQVQ4y9WRSwrAIAxEvX1u4x28RO7Qdte1YJnCgFZTP4tCA0EQ35sQnftFee8Tehne9iOp6pyEqQBjPO+GaEjCVIJ5QygiaTi11XhTSQhayc8pCskMzF1UE+CiJ+FvmDt4kzDVhC0JzhBCH2xJCE7BuWQJ/Lwu2PhVdE0qW9YAAAAASUVORK5CYII="],["Вощёный медный блок",15936,9.22,""],["Алмазный шлем",15172,561.93,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD///+h++hK7dkgxbUaqqcOPzYIJSASzXVWAAAAAXRSTlMAQObYZgAAADtJREFUeNpjwAvY0tISwIwUY+NwsICTkLFrAYhhpGziAmYYp6WHgBlm5eUlMEYpmOEOZTCkMzCUMxAFAO7pDb5r4fEVAAAAAElFTkSuQmCC"],["Алмазный меч",15089,558.85,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAJFBMVEUAAAAOPzYIJSAz68uk/fArx6weincVY1VoTh5JNhUoHguJZycazUdMAAAAAXRSTlMAQObYZgAAAExJREFUGNN1jsENwDAMAgGndpLuv29/jZFa/+4QwkA/ks5jyPky8cHxwyQAxslZNAaYiux9Zlb4A0XjNcVu1r0hvYacGwB0Rq0OSC4ehwkBE0lygnsAAAAASUVORK5CYII="],["Блок красного гриба",13984,8.09,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEX/v7//mJjOLSvJKynDKCa+IyHk6O27AAAAZklEQVR42g3MSw3EUAxDUU8RjIqgn1cEDoLEQdCEP5VGsqyzusgOy6KhNZ8Uym9yCB17jAbnpqYI+srIDrCCVpeQJNN/D4JU+X/htaFdAkscEaL5GoM2ySzCss4trKFOX6TQ0izsAzsvHS3ka32iAAAAAElFTkSuQmCC"],["Блок коричневого гриба",13738,7.95,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAADFBMVEWceVqXclGUbVKNaFAbtcHtAAAAWUlEQVR42gVAsQ1AQBR9S6jsoyf5uBPlJ+eiVBjk4xqq3yol7HGFBcwh2E0QPK7NIbNnKFuCJOWKm+oFSjKBs3cEV8GAesuQq4vYhpMR9TD4tDLwkjo0Bdkfxc4eZ5f7ES0AAAAASUVORK5CYII="],["Коричневый гриб",11588,6.71,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUklEQVQ4y2NgGAWjAA84M7PiPwxPzA39T7ZmmAFFYc7EGQJSjKwRGRNlSJafNVwxiA3CIDaMT5JXUkO9/vvYGv8nOyC3Tqn9DzKEopgAGUJTAwC0DFIPHLDd5AAAAABJRU5ErkJggg=="],["Красный гриб",11505,6.66,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAW0lEQVQ4y2NgGAWjgJZg1pkL//9pacExSZofCQmhaAbxQZhozcgGwPjT1q4nzhCQwiOyanCNIDYIrxSSAmOSvHL+SP3/lQtS/5MdkG9fnPoPMoQiA65dWIPXAAAfeEzoAyGS7wAAAABJRU5ErkJggg=="],["Голова игрока",10985,6.36,""],["Арбуз",10116,5.85,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEWnrB1vkyNSgRwxcxwsXRlpJLKdAAAAZklEQVR42g3GQRVCQQwDwKQYSAoCui0C9i8I4OFfFMxpoKG2DuEoVZZA/bMY2E5d24OhOewD5BUrF2DMfI+MNvdjZeO0P09xQPH9tQDx5WEbHEfqFE7lTRcCxbpXL4GhZLShZlLNH0F4CxwZWxWnAAAAAElFTkSuQmCC"],["Вырезанная тыква",8760,5.07,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEXjpkvjkB3EdhSkYxKgWgt+PQ5EEwAtAANACwGPAAAAgElEQVR42i3JQQrDIBCF4UmbA0SRZqti0n3pAToScV3wADWUybYtRa+fEfI274MfrLPuZu8OhDISJSrQfdX+63vAc/nE6k6AI+VIf3ngLRrWSMQYSD6IOkDRaQNDS9H8rpFR61bqxijUlsGPL5ppXhki4+WpIE128UuaIAW+kMIOJasfCHOsOVQAAAAASUVORK5CYII="],["Редстоуновая пыль",7072,4.09,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD/AACqDwFyAABcBwBBBQA0BgUtAAChZ6iRAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA9YHKAMZxWogKJqAZjhJGQYDhZQUlR1BQk5C5kKB6WDZIyETENAcqWKykGhIBH2IFPXMLC28tSwcgYwKC/HaiEAtf4MFvnbFVwAAAAASUVORK5CYII="],["Акациевое бревно",6649,3.85,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEWNhHd7c2hpYllbVU1YU0lQS0AMZkf2AAAAaklEQVR42g3EwQ3CQBAEwd7hjw8n4EPgPyFA/kFgSIA9+O9glVS6zuu8nh8XMXYEihv4AMp0d5AywVZvq5ZPMEAdH6cC0ewWRt9qBIkqCcJ38YofDSTgGZna9oKequ6pmVRzGycWBN0U8Qdg1S10ywWxbwAAAABJRU5ErkJggg=="],["Кварцевая колонна",5760,3.33,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAADFBMVEXy7+3u6ubq4tri3tD0Nq1tAAAARklEQVR42hXKwQnAQAgEwC1/A+7fgOlH4fJXuOslZN6Dkz7YnYVmCCkjWK9DVQlRC2Fm8MW/9A36CchjQ2EG9SIq68Jwng/PtysJmAxbMQAAAABJRU5ErkJggg=="],["Красный песок",5696,3.3,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEXZezDSdSvLbiS/ZyGyYB+sVxIB2LIzAAAAZklEQVR42gVAwQ3CMBCzQPyRukEcBqjP/dNzWAC6/ywIm0y2GrH72h47eJ1VdqDpOdqF3FuqCK7BzApOv7N+Nlyx126E+nQYbKl1uCYOWcVLWMWMlSDdfnIJ5EtSBdKN5LdADrnIP0wTGY7btIheAAAAAElFTkSuQmCC"],["Полированный гранит",4672,2.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEXJl4G0m5G0iHepd2Sfa1iSYlF/VkZfQDRNNSwnu1gxAAAAe0lEQVR42hWLMQ7CMBAEVyj0FKFHJOYDtujDrc816A56ZMQTzBPybJxtdqWdAXA4nXfThMFpiZ4xjpJYbwUDq1t07YPi5BMX63U3xV7Sg+Rru9QkKYJ+GOkBM7Nlo+LInnnTF2eldjiSkrwgWH7T5Npho3Mp+La1/Vpb/0o3IMgH3y1dAAAAAElFTkSuQmCC"],["Стрела",4644,2.69,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAW0lEQVR42mNgGHJg2rRp/0HAxcXlP8kab9y4AcYgNskGgDR0pquDDSBZMwiANGvIcZNnO0wzzCVkaybb2UNI84MHD/4fO3aMMs0g2t7ennQDQJrI1oxsCN0zFwAKQ1gwyQ57rQAAAABJRU5ErkJggg=="],["Полированный андезит",4608,2.67,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEW0sqykpZyKkJCLjZyGiId8f4Bzd3NqbXNaXVowdEzaAAAAgElEQVR42hXMQQ6CQBQD0BrHuCXECzBAZK0nEPpxtppp9AAYWZsQrzDHZmh3L2lRFACK3R5OkZMtAY60h+cbp18pY7PJODRSwCGaRuqVpe391eYs0vfDO9xlYl+VHVy03CGv+qqVZ8CRpKef4XxtWm4dHCXW26GeDS0GnFPOP6UVz4cexT02MdAAAAAASUVORK5CYII="],["Полированный диорит",4465,2.58,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEXm4ubZ2NnIyci6u8CprKmLjYt7fYNiZWJ6sU8KAAAAfklEQVR42g3KMRKDIBAF0L+QpGYXJ2mBdbRVcLSHnCFHiDcg14+vfgA5gJ0F5Si0xR1MhYNtM0TeVXLZ4cYWfM0PkGZ3a/EFw0Sp+Rl2ESN+PDAkTqtpE4Q1iy5P8NZEha/sakIsE0yQzazDARs1+GoP3EtijTrh07+/fvbzD/ctEPz876ZoAAAAAElFTkSuQmCC"],["Резной кварцевый блок",4224,2.44,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEXy7+3u6ubu5t7q4tri3tDd2csPbMi3AAAAdUlEQVR42iXNuRGDQBBE0VYGNMUEoD0CkAZ8Qc36zB75p6Ktwnzf+XDKGtpH4CGpTqHG3YYzo6lmZ0ho2YqVtqMmcNV2oBfa0DEA8pTwXmaPnkii23cYreOWyfjb4NKLFRecXOR+UXCFvTyLmMAaMpwbeenxB9A4F3woGojSAAAAAElFTkSuQmCC"],["Мицелий",3825,2.21,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAIVBMVEUAAABaWVJqXWpzYWJ7bXNqZWpqXWKDhYOLcXOceYODaWrM5D75AAAAAXRSTlMAQObYZgAAAHdJREFUGBkFwYENwDAIwLCikGji/4Nnv91GuWnuwke5CyFw98b20zjj6DmTFa4Eb22Oyf3W/J7FSHOx7r5ItjvcnJ7pcnzn58RjjejSdXoV6TIZ5yO/dW0arOewWkNc8uIOwjXOeUUu7q5AL2cwvpWcnmtOuRwTP5pFBNESXS2MAAAAAElFTkSuQmCC"],["Пурпуровый пилон",3328,1.93,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEXHqMe6lbqyhrKse6ykcqOdb5yQZZD/TDgUAAAAXElEQVR42lXNwRGAIAxE0WVjBRE7gHTglkAH0H8pThw5eM38vIVFqaUeAoPNuwUYLr8Z8JhrLg9QpZaLAoc37xRsZGPCqWzOQDq4mO9vsx3bTs1LOkeC/m3p7+gBSXcQZaZARDkAAAAASUVORK5CYII="],["Книжная полка",2785,1.61,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAV1BMVEW1tbXMpmy8mGKzjFGomwqJiYmfhE2bd0J1jhGJfgh8Yj4Rjmtecg0xY6NVaAlpVDMxW44Ma1BJSUkqTnq8FhZ3MAc/Pz+RERFjKAVBMRo2KhUsIhMnHhFXZPHoAAAAo0lEQVR42gWAgUpCUQyGv22/x0iRoHr/1xNUoqsRHc+2UARGJDRgneITGoPGH/FyFt0UDpfdW0YjZdEBX8sKvqWZBjxOSABTDrGKm1YXiYswixp9ymbkeErXpsF+6RuGtESjZTQY8SfecWrzo1nhfRYzuI+ldO5+MKTr7gjAc7+0jb3mR0x4VbHgZy45BensMuEwNkVUjZwzRsjDUV5oMKMBg3/odFPa5sE2/wAAAABJRU5ErkJggg=="],["Дубовые листья",2780,1.61,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAAC5vLmYmZh3dXdoZGjJX6haAAAAAXRSTlMAQObYZgAAAGlJREFUeNoFgAERwyAMAD8pAtJ0AgIYaAEBbI1/TTtSNOaPiyCHDqkwtVvIia7tHzB6p1IatFtW8gazuB93e1j7tBwy8PJtR4+OkW+0cDR2exThSqQeASMalo9QZe2iV8XcmbgRp5W8Rf/WMg1MmmHulQAAAABJRU5ErkJggg=="],["Замшелый булыжник",2684,1.55,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEW1tbWmpqaIh4h6j1VzhVJubW1ieUFabUFhYWFSXTlSUlICJfMUAAAAkElEQVR42gVAMQrCMBR9ujlaxNkGfyV7LiCUiGtA2qxWWrMqiBntYjs20sSsQu8pMEsbxHWzwjDnd8lbhVeqZaMjoSO7Iy8jpt69u23eYCHS8rfObkh8QtbRABadzo1qoT/SZ/I5IRzqE3sEA6ptHAu/Bw+hOvZpgiC0uJRMoTpzqSgStkQjK52B64r4bWfZH4v7LTO2BwrJAAAAAElFTkSuQmCC"],["Руда незерского кварца",2372,1.37,""],["Якорь возрождения",2304,1.33,"data:image/png;base64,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"],["Железный слиток",2157,1.25,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAhElEQVQ4y9WSwQnAIBAEbcpefFmEJViNJdmNYQ82OeVUzCdkYfEgzhhinPtNYowNfQWhpRRpSqkdQbXWrqZkBy0lgJAdxDKYRcJTVxIdgmC8949glIxQzllAFLMpoMSCWL33FtDID7gC8QygwPoWKLFeV0MdOF4lJVhDCHto9hMdQZ/nAqzufev6TWmcAAAAAElFTkSuQmCC"],["Эндер-жемчуг",2085,4.83,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEUAAACM9OIszbE0mYglhHQbe2sQXlELTUIMNzAGOTEDJiC5a2thAAAAAXRSTlMAQObYZgAAAFtJREFUeNpjwAo4OqB0swmE1WyS5rIAJGAiVJ7mBWIYas4szwLJOM1aNb0MKLc4HchwAzKWgBhmQAaXe+XMIisGIMOtvFwRpJhhabozUAYktCxtFZACsVYh2wwA2BYa2KT1S0MAAAAASUVORK5CYII="],["Лук-батун",2048,1.19,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAwUlEQVQ4y2NgGJTA6PJfhkvLvv3fUfH2/7K4h//V1/xmsPj4lzjNgbchml+c//cfZki134L/RNuOrBlEg1wAYhNtCMhGmM3I3iDagP2lvxlgtsI0g+hjrb+J88KW6N9gDLLRq18DrBkmThIAuQRkwL3DTWA2CJMMgmbp/QdpvLfrN4Puwb+kGxC6Wve/bQ8Xg8Z6MmyHGSBTxk1+igR5QaydgTIDsjfYM0S7mpFnACgWuk4kke8C8RqW//lbfPGqAQDr5phhwwZadgAAAABJRU5ErkJggg=="],["Листья джунглевого дерева",2043,1.18,""],["Красный песчаник",1984,1.15,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEXZezDSdSvLbiTAaCKyYB+sVxKfTgum4QGIAAAAeElEQVR42gVAwRWDIAz9HSFSHMCU3jXgAMrrHSgZQEv2H6EPwONBRBM45iynZJh1G2qGuRIV0oIUo18kCda+KPPbQZJai3pD1ou+lRRtsATmGfoTZ1E2bC+XqHKC7FqivwZacfcp+4EwBSdHeyItnxJsCKRXX33uf6s5HEM0ovNAAAAAAElFTkSuQmCC"],["Снег",1856,1.07,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAACVBMVEX////3/v7w/f0woW3VAAAAWElEQVR42mNwEHEQZWBga3BhYMhqAjJWcDkwcE3RZGCIcpFkYXBMcOFkYFkioMXA2Dghg0HKbckSBi+mSaIMAmyzHBkYokIZGBgzA7kYnJY6aDKEhDIsBQBKGA/Cl7AK4AAAAABJRU5ErkJggg=="],["Акациевые ступеньки",1792,1.04,""],["Блок мёда",1728,1,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEX444r223D/zl39wTT6qxz3mQldAcGdAAAABnRSTlO/v7+/v7+kPcJ/AAAAaklEQVR42g3GQQECMQwEwAUFcChoUgNsqoBsFLTxb4V7zaCDYfGd2LQQnwvbXIQXkksZKnjQpTpw8+ruHzhvThqoaikcpj5KBmadjHBi9g6aJ9TB9+UHdfh6+LqjAftoozWu4Up0vm2sWn/S3RtqtaeoTgAAAABJRU5ErkJggg=="],["Блок бамбука",1695,0.98,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEW521+tvk2YsUWRpkOKmj2IjTaCjziAkDh1gzNwhTVlcDBaZyqRwHhwAAAAcklEQVR42hXMIRIEIQwF0X+EMVwGvya5BThwpNYkDnC45MLDVJtWD9OchJ2xdOSwINT/k/ybYvu4jozCofJ7EipLF94Hi0YXk4ZJw6JJR8mi0qrhSUGuRbGP080wedDIzij0KXFH49pCWBYcTRSLXUXdXtZjNVihTnVwAAAAAElFTkSuQmCC"],["Картофель",1664,0.96,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEUAAAD40IbpumLZqlHIlzqvhESddy6GaT6aVQBtNwHFP2iqAAAAAXRSTlMAQObYZgAAAE1JREFUeNpjIBZ0dIApjo5k1wYQoy3YxNgDJGCkZGziCWS0KAoZm1QCGc2KwsZumUDGlCDjkLQJQMa0EBO3mQxAwFkaBqRBYOZM7NYAALqVD4xVPZDMAAAAAElFTkSuQmCC"],["Пион",1633,0.95,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEUAAAD24v/rxf3kr/Tjoffek/EmYyUmWiUgRiYaOB8ApNAVAAAAAXRSTlMAQObYZgAAAF5JREFUeNpjIBoYgAgmJQZmZRDDxEihVNEJyFB2jMgIMgYyjJQj0qcGABmskW2VDekgReXTO8saGBjY02bMmD4TJNCeqTyzLR3EMnaySFcGMYwUIzuVQAzm0BkzGBgAnSwTyGcW51wAAAAASUVORK5CYII="],["Еловые доски",1584,0.92,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEWIZTmCYTp6WjRwUi5hSy5aRCRVOh/7MrZ8AAAAcElEQVR42g3CARXDIAwFwM/DAAk1kGQCVoKDDQeAA+JfQnvvwAV4XyD9CSk5hMS8yYUxR6wTG+WLjKQ3hFtvQgwX/RCbI9aIWHOjJMWrgonMzTqSuqt6RcwRZ+xALqkiJ0DJ7WZWWONO5o6zz3+ciAdixhUFVj2uwQAAAABJRU5ErkJggg=="],["Сирень",1576,0.91,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAADek/HTgNO2a7JVqy2eYZ9Smi5KjygXfAScbw1sAAAAAXRSTlMAQObYZgAAAFxJREFUeNptwbENgkAUANDnnWBrzgVQFvgxsdfG+icUOIADUFpqwd4uwHs2nFEHXIMW2N3UEUy6AP19BnwWwNvUKM3+8AuM2X8TurUsLjA/opxAzVfCIFcoR0/8AUjQCnfao6avAAAAAElFTkSuQmCC"],["Кактус",1574,0.91,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAAC6v5Wfp21kmDJbjCtSfSZCZSBBZB45WBq5uCNzAAAAAXRSTlMAQObYZgAAAG5JREFUeNo9jrsNwCAMRFNFLJANCD2yGSACJuBTpyCIBdLThLljXHDVk9/Jum1F1FbVaH3bU04UgqgcFn8TmAsDgXgs4jGVRAtuqmACgJmgAwKXAbQ/qZwsHfiPcRBZeekKq/yll5QYrdbR+lrxA2ctHqlAUWwKAAAAAElFTkSuQmCC"],["Глина",1536,0.89,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEWvudasrr2hp7Gao7OcoayUmaS9OQzkAAAAcUlEQVR42gVAwRWCMAz9qANAqnfzE+6SlgEocQFg/1l4OEdRo87QmS02drC3Kv5S5LIM/OyEsTAPNlCvKlwr1l2kPw9CwjgnC+yR1nTs8JRTwgPbUlb1eGOzn2QocTXR8GmA9anIZAWuNb/+DwwmZLDfvqkUEC0phh0AAAAASUVORK5CYII="],["Плита из гладкого камня",1534,0.89,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAgUlEQVR42l2PsQ0EQQgDKXpzSqCB32gSh7RAAfT0grtP3hLCwRgZ61VV1WOshZSZKV2QW3PHAEhSWGfm2GUgrGchNsYSesXl4tZLswFJxz4nwj0i/Jzj4dZdXVukx2KtEZOb8S3Gr4uIh8jRrrCC4V9MYZWCgfbS/oJeXsAx/fX4AieXp43rPsqKAAAAAElFTkSuQmCC"],["Белый тюльпан",1532,0.89,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAg0lEQVQ4y2NgGL7g+/fv/7eaSzNce/HiP9kGgDDZBszeuxesGUSTZcD+0t9gQ568+gTmi9ewkG4QSNONe88YvPo1/oeu1iXdgKBZev9BhoA0k2UASBPMAJBhRGuC2QbTCDOIKANg/oVpBNFE247NEBCbrBiAGUCWZlgUkm07siGE1AAACUtvSj88dHAAAAAASUVORK5CYII="],["Морковь",1488,0.86,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEUAAAD/wXf/pz//jgkzvjDTag0fmhysOQADZwN1KAIAUACpRFtLAAAAAXRSTlMAQObYZgAAAFlJREFUeNpjQAYsbjBWSgOYyeaR0ubBAAIZHikJYMbkiLYVIJrdSHVWWwOIoagcuQIkVCpoWtkBkipSDp3FAZIJMq1kYAAxTCMngBnF4SAapHYmAwTMZEAFAGk6EunKqLlxAAAAAElFTkSuQmCC"],["Одуванчик",1471,0.85,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUklEQVQ4y2NgGAXDHfx/4/8fhMnW/O+a5f+Pc1VJNwSkAaZxb5YS2CCyDCFbMwyI17D8B2GyNHr1a/wPXa0Lpsm2HWYACJPlEpABZHsDBIixGQCyM01OrS9sngAAAABJRU5ErkJggg=="],["Куст со светлячками",1405,0.81,""],["Хаустония серая",1388,0.8,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvklEQVQ4y2NgGAWDEGit+81wb9dvhv2lvxmuvXjx/8mrTwxam/4waG74y6C25Dd+zY5v/zJYPf3L8P+N///v37//B9EgQ461/mbYEv2bwfDeX8IugNkcNEvvf+hq3f/3DjcxwAwj6AKYzZ8+zQEbAmKDMMggEJ+g7TDFN+49Y/Dq1wBrAhkKcg1RAQiyGaQRZAhIU/4WXwaYZpg3iDIIphgWDiAxor0BMwCkGKQJhslKEzCvkJ2oQOEBCgd8AAB7qakILgzq0QAAAABJRU5ErkJggg=="],["Розовый тюльпан",1383,0.8,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAkUlEQVQ4y2NgGL7g26P//7eaSzO8Pvr3P1kGgDSCDCHbgCfrv4A1g2iyDNhf+htsyJNXn0jX7NWv8f/GvWcM4jUsYAMSN1uRZkDoat3/QbP0/oMM8OrQBhtIsgEgDNLo2C0DdglZBoBdADSEZANAzocZAKNJDkSQISCaLANAoY7sCpKjEWQA2bbDQP4WX6JCHwACX3EODKuebwAAAABJRU5ErkJggg=="],["Белый краситель",1375,0.8,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEUAAAD////q6uq5uctZVX9ERWV16cszAAAAAXRSTlMAQObYZgAAAFZJREFUeNpjwAVcHCBUiHIAiGYRVHEFCzgJmiqCRFyMlAOFgAwWIWdXRZAaRxVDZWVToIyzs6CwiwuQEeKkaGoEMkbISdkVJMBgYuwa7AA2zoXFBau1ADQlC/WMk2DwAAAAAElFTkSuQmCC"],["Оранжевый тюльпан",1369,0.79,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAp0lEQVQ4y2NgGJ7goIMyw8e5qv+3mkuDaZPHf0k0wNsQrBGEL9ca/b+36zdpBpzq+82wN0sJrBlE70gl0QCQjftLIYY8efWJQWvTH9IMSNxsxQDSKF7D8v/GvWcMXv0a/0kyAKTBq0MbbEDQLL3/IJokA0JX6/537JYBGwRik2UASDNII1kGgJwN00iWATCng2iywgDZEJBmUKzQ3wAQAGnO3+KLVw0ASFx18UzCmg4AAAAASUVORK5CYII="],["Ромашка",1366,0.79,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAATlBMVEXr6+tR2/1vtE0nrPtXpDJVnzFRoStQmShVkzJRkTFBixxDhiPBQCM5fhYyeg4AAAD39/fW6Oj/7E/+1jn1uiebvb3xnSVVqy1Smi4XfASspZShAAAAEHRSTlMAAAAAAAAAAAAAAAAAAAAAHik/2wAAAGZJREFUeNptyFEOAiAMBNGqiCJWdgWE3v+ixsSkjXG+Jk/aT/IX5D7BkzgcSIDNgRi9czoA/TkAh8nRX6BDIkBmB6nETOJQz7dtSR308lhaItheSQO0YqvYNYDWZbkFyLojfLLjd97lCA7ioBDbWwAAAABJRU5ErkJggg=="],["Красный тюльпан",1216,0.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVQ4y2NgGL7grYHO/63m0mCabAP+uzr836+qSZoBoat1wRpAGkGGzFaSIt2AoFl6//eX/mYgWTMIgDSDDBGvYQEbRJb/QQZ49Wv8h3kHJgYylCgDYJphLiBJM7oBMDZJBoAUgzSCDABhkjQjGwALC5INgBlCstPRDSDL+eiG5G/xxasGAG29ZYQroNbaAAAAAElFTkSuQmCC"],["Подсолнух",1216,0.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAU0lEQVQ4y2NgGAWDHKglq/4HYbINEK9hocwAr36N/yBDyDYgaJbef5AhFBsA8gbRLgFpgNkK8wJJ3kC2EYTJ8gIs9JFdQ5YhFMcCSHPoal28BgAAs8w330f9bHwAAAAASUVORK5CYII="],["Лианы",1206,0.7,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAACqqqqDg4Nra2tUVFTyZ8/qAAAAAXRSTlMAQObYZgAAAGVJREFUeNoNyMERwyAMAMFDcgE4kwKERQFMogKIoP+awmPvcaC/ntoq4olqVu4+4LWPgHICx7Uc5Ds18E36s0wChrZqfgNkRRtAgKcBHQIgw8obyLOLz6D0aaI7kZiwhkJ8RlwPf3fxDOyFXGtOAAAAAElFTkSuQmCC"],["Мак",1083,0.63,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAcUlEQVQ4y2NgGAW0B28NdP7PVpL6T5bG/aqaYM0w9kU2TtI0lygzg2mSXQHSgIzJ8gLIZgU3tf9qUar/yQ5AsXYGBq9+DfIMEEhGNQDEJwuADCBZM7LftQu0wAaA+CSFB8iQaFczMA3CZDkf5hJ8BgAAxodHN8UEDfgAAAAASUVORK5CYII="],["Розовый куст",1055,0.61,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEUAAAD/RUBKjyjtMCy/JSkrcCqbIhomWiU2TCIzQR90IwMgRiabOVfDAAAAAXRSTlMAQObYZgAAAHNJREFUeNpNjSEKhEAYRt+uY9kpCx7CYBLEYBrQA/xYDMYBs3gET+ARFME8ScHTiYPBr3wPXni8p8wDpX1gyfxVnPMtA2uE1YJKSfrPLTcq9hkIVW5agIFIvgA0Pxc6AE2MdxyCFsiMdggEXTFS++R/mAQuj44S5EBrogsAAAAASUVORK5CYII="],["Колотый глубинный сланец",1048,0.61,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEV6enppaWlaWlpKSk8/P0U1NTnf4I6sAAAAdUlEQVR42gVAQRLCIAzc2j7AIT6AAXpXSO7WkLul4f9f6aCdeqB+Enjwn/TImG4n++jQJVUxdyA0txlXBOIrEgoC27kWYvC0I0sW4FUrSzeE0pLaTCBR5UgV2ab3VRoK23PLwjAtDxI32HsLVX4N+3e/+ojLDSfPGK0cTn8xAAAAAElFTkSuQmCC"],["Низкая трава",1042,0.6,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAAC4t7igoKCRkZGDgYN2d3ZsbGyS5OzOAAAAAXRSTlMAQObYZgAAAG5JREFUeNptyDESgyAQheHHSvpt7DcDpCaGHMABqRnwBI73P4Ng7Wv+bx6eJgSmAVJguau0cC/eND6AK61dHeS/emCeXJwJEKNe4rhAFirWS4UlU4IsE3xsbTcx4Jda3Fzy0PWs+W8TwnEeOX+2CxhUDj0662krAAAAAElFTkSuQmCC"],["Семена пшеницы",1036,0.6,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAVUlEQVR42mNgGAXYwSOB/ySJo4PMDRb/STYcGeg58/zHZzheC9BtACl2KVL5j2w4PgvgBqyB2kJYAw7biNaE7ncMjUheArkqH8k7JLmIZO+QpWFoAgAY9DgM7ldwswAAAABJRU5ErkJggg=="],["Редстоуновая руда",1024,0.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEX/iYm/k5OTjIz9Xl5/f390dHRoaGhpXFz3HBz/AADKBwfGBASWBgaXAwM5vTG5AAAAj0lEQVR42g3LMRLBUBQF0FtSJmwgf346hQWo3tyXwmhk3kuMUUo0SqQ3NEZnCRqFDShswFgUpz8IQa1yEjQji0ahbdW5kaBuv62rw5af21v3hJSvfspHCWOW5CpEffjnuiMWkyij5/2M2YkhDnpDrM1bmycOFpuODAJdXa676bFBkHHqkpdQyyIZAki6ROUPkAQnR+iE5aoAAAAASUVORK5CYII="],["Лазуритовая руда",1015,0.59,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEWioqJplfSPj49/f390dHREb9xoaGhcXFwYVb0gWYsQRKwWRI0QNL0QNJzXKVyZAAAAmUlEQVR42mNQNjJxdnMxUmIwTi9zUjYrN2Ew6exOL3E6bcygrKDlHWTM5MLgbOJeolyuYsxgZFax2GyOmxODc01gtHKgkjGDVwCDepqBkzKDqoByVsVu8xIGA+bkrNborDSG5LQlbkeFXCczGO+9bMSgrBjMYMKgm7Y1jCeIQckksDnwgAMzg4lz6wYDZhdnBmNjBWZjY2MlAIucJW0/DfyqAAAAAElFTkSuQmCC"],["Синяя орхидея",971,0.56,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAAvzv0qv/0nqfRVqy0cktZKjygXfATwu876AAAAAXRSTlMAQObYZgAAAElJREFUeNpjIBIIQWlm5QAGZjAjzIDBSAHECmFgSGUAgwQWsEwAQ4ADiGFkxmpkAGKwMjgoMjCAQUoAlMGewAAF6QxQUMDAwAAAYAUGjtW9dUwAAAAASUVORK5CYII="],["Мёртвый куст",960,0.56,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAACxejaUZChnUCxRPSQaPMjBAAAAAXRSTlMAQObYZgAAAFNJREFUeNotzNENwCAIhOFLZYK2Axh1AAMMQFL3n6mG8x7Il/8B5CRvBfxgzoRiRKJUF+JmWKEK2Ra7njLyib4dua8FIe0E9GAwA+dWJpM7iAXgB/qMB1RYzgpTAAAAAElFTkSuQmCC"],["Акациевые листья",960,0.56,""],["Белый сухой бетон",950,0.55,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAB8klEQVQoUyWS2W6jMBSG/f6P1lFTTRZijMFggwGzhCVNJheR5nMrRYgc+/wrorTWd13tfV6Wtq5NWTHp+t5Yq/Ii1VrqfJ7nZV2lyuqmEW3XVdaFYZhvtz+Hr77vz1ImqbJ1o415vV48x2kCiJdt28S+72zv929TVUy7rnd1A5VvW9d4mNd1y/K8co5JP4xCpsq3nVQ82zLKyNmcpvnj84CeEAJDyPthqFx9PJ/FNE1ZXoRxRHcXQlXX67bxwpq1jtvbviOpbVuEZDoXYDNF3+P55H+NjMYDwRBIHHIhkekpuUJunROH4xExuijavgcT979pYIMwbOO/Hw+WS+sQxr7AKAk672Wm+xAa79HgO5ZdbowuDIkVZYnCNoSYEtu3ZZnmuWk7tGY/VDQAz+P5L5GyKHHjcPXbkrimqansME0IW5YFSCC4zXFuSiYckUcYRpKNkjjgp5Qi8tMloXV2aA2R/IZhIA+O3u8310AT9EoPjKJ1Y/CDE5qKJYYA9n6/QxhDi8xKjPOMJIJr+4BW3tn5+ntUWgMZ5WWayodxulwlMEIDFSu8fBwOaaahgoeUIIz1WRu9/rjCDF+hMD8ZUxlgWWFkloX4FThUretKSliiyvP1ih6WBQHDwA1G675j4Jwk8KCND/CqFEZ5RwhWT5fLfynLqS52XJcPAAAAAElFTkSuQmCC"],["Голубой ковёр",946,0.55,""],["Берёзовые листья",911,0.53,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAAC3ubeYmZiIh4dwbXDPPYg0AAAAAXRSTlMAQObYZgAAAGVJREFUeNoVydERwjAMRMGHdQUwVCAmKUCJXcCRqP+agP1dSkWXG22tSBYsL2RxUhufHdax4xOjsK7SBX7kFBPdY7IZmNgvxMLRoxb5u4q+wQcjbaJRtC5GudO80WOP50jIMf8XX3aQDxX9VxxpAAAAAElFTkSuQmCC"],["Пиленый песчаник",896,0.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEXt68vn5Lvj27Da0qPVxJbRuorGrnFYg2saAAAAcElEQVR42h3KyxWDMBBDUUEHfCqwwAWgSfaxB3fgdJDpv4T4oI0W9wGYpmVZVtDcVeXw3vs3IjDoMyhjJlUOe2E2jVnGJsqlDFqhkQ27RElv7FUa1rDVQ6zWUJRUqYz1op7mOa8n0s2k+zrxi+gREX9TRhjUnf9DjAAAAABJRU5ErkJggg=="],["Пиленый красный песчаник",896,0.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEXZezDSdSvLbiTAaCKyYB+sVxKfTgum4QGIAAAAcElEQVR42h3KyxWDMBBDUUEHfCqwwAWgSfaxB3fgdJDpv4T4oI0W9wGYpmVZVtDcVeXw3vs3IjDoMyhjJlUOe2E2jVnGJsqlDFqhkQ27RElv7FUa1rDVQ6zWUJRUqYz1op7mOa8n0s2k+zrxi+gREX9TRhjUnf9DjAAAAABJRU5ErkJggg=="],["Резной красный песчаник",896,0.52,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEXZezDSdSvLbiTAaCKyYB+sVxKfTgum4QGIAAAAeUlEQVR42g3LwQ3CMAwF0F8kBggg7ijFA+DEd4jbO6qcBVD+/iOQ89MDsCwppQtycdemDo+IThKT3pMEp/zkWEvFOUythuBu8qOZQAZz5dhxU2OoGjZG9x7ErPymh+DqH2trE+RX41GOHVmPqkUN61aKe9sxyAgO/gFdaR0Gdu4QOwAAAABJRU5ErkJggg=="],["Хвоя",837,0.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAACampqYmJiKiopVVVVPT09CQkJ4YIJVAAAAAXRSTlMAQObYZgAAAG1JREFUeNoVjLENwzAMwCgJ8Bw0PkBdOksonF19IQ8Y8P8/NF44EASJES9Tkp+pr/kuHnp+b4EMqQrn4ch2KYia2gltV70fjCCDA0ylqqGs6cII336qKVTZvdcIHp7RCG3XnqLY2USN+el9hK8/6PAQ6iHKjlgAAAAASUVORK5CYII="],["Цветок хоруса",832,0.48,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJ1BMVEX78/7u1u7Wu9ariquheKGZfJl8W3xjRWFbNFtWLlZHIUdAGkA6FDrh+/QeAAAAlUlEQVR42g3KsQqCUBQG4P8aBG0XbXBU9AHKClz1HZTaWgJ9gbA5rp1DLS5xT2sQVC9QzT2Yzt+H6ibtnooSrZRCJBbm/Ov8HX9hLn+tVu8P6pkHzCcPCFwgRAvWiVaRsjh0UTZN/BP46C4XYdoMGXGOEYEDeBmcgbYqj/WYIHdXqzAVsLwCxzKBzNo2T2tQ1NdNxWR6jbgrnT5t8g8AAAAASUVORK5CYII="],["Пурпуровые ступеньки",832,0.48,""],["Незеритовый блок",785,0.45,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEVaV1pNSU1IRUhMQUNDQEM7OTs8MjIxKSovKCkkHh+pMMstAAAAg0lEQVR42g2KMQ6DMBAEjx9koYgoz8JClBY/cGz6IOyayqR1msgfiPyDyL/NTTXaWbqScKVCbxI6GuncGXZVInYFD15kMgb9tsjy4A7bTKezuCm9SHoCk5YPo2frJaFz1umZMoxzIUkaBn2E10h5V/6IVSSGWOv3TlkxGFiotF9pn9b+rZceswrqgj4AAAAASUVORK5CYII="],["Факел",784,0.45,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVQ4y2NgGAWDHPy/wfD/fz/Df/IN+D/9PwiQbcD8+oD/ueFm5BswtdTtf6irHmUucDJVoswAilxAsRdAAWhrIEuZF6z1pClzgbmWOF4DAKo0LKGREL3rAAAAAElFTkSuQmCC"],["Листья тёмного дуба",768,0.44,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAAC3ubeYmZh9e31wbXDufUsBAAAAAXRSTlMAQObYZgAAAGhJREFUeNoFgIENxCAIAA/iAEg7ANJfwMYBbGT/mT6UaIzJRVCvDBmQ+phJR9b2Gwx3Bjuhm6xqJ8jmrpGTtbvVlBdvX6rfD0ad6LejsXNKfTyFDP3BG4nVVIas3fQamDuJG9GtnRD9A6K5DPmdayAbAAAAAElFTkSuQmCC"],["Чёрный сухой бетон",768,0.44,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAABp0lEQVQoUzWS4WrEIBCEfYJeUBRFUaIYEi5HSzk46HE/2vd/qH6rLUgw7szszqjSNrS2t74fxy2XFtNqXLIu/e1t1Dqc50cuHaRxUWkTKYdY1toX40MoPmTQtW2Px1NbKYHxoViXX68fdbt9Xq/vFMrat+0KedEwGl/kaQ7U+cw+pSqEi/a1bvRC5rJ4QXjhGBNopW00Qx4OyFKaohEF/hmGcsoVPyzrE3xU6TzMBKrAFD+L9tbH1g/GoxWmoaGymMCG/tqE3g/MsJRzyfkCjunXtbsgpyBiLDhBFdqMBHlGVcjv+8kR/6LXtsHP0zcLFfYzJfgSK+3wSkTIwyFTY2WqgRACNlBEmjyVHUZZi4lkhyRenU8zFn4ZFRvEwJCISgcZGt82MToLP/QcQQe6QWASFrmhq0BzSms2zCDuvSBEte217WWMRJhE/LZYZUf3Uvq8V5jP5zdohN14I/NyRM5LYnIPnDIDoPv9C4vcALNyQjJUyc2MqeTGTFSQ9DDqeTA80txmBuC2/ZwPRAj/t6FGPmFk4uJ4CPMZkw8l6Z8rwSAqTBt+AQcTVAXHo55jAAAAAElFTkSuQmCC"],["Кварцевые ступеньки",768,0.44,""],["Кальцит",736,0.43,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEX////w9fTt7ObZ29fJycSzs7Mm1OZyAAAAcklEQVR42hXNwRGDMAwEwDNpAMsNhBMFYEn5Z5DdAfTfSsJvfwux1LE2Qn36d1GDxp1v4R/zyq2KI2aySkvkZd6534B60j6JjZHqw6BH2fvLKpzrng2C5BZGcRjNhC1A7VhcB1LP8jQ4yll9Xo5Ck4jRfxoKFWVvj8dvAAAAAElFTkSuQmCC"],["Обработанная стрела",614,0.36,""],["Карта",590,0.34,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeElEQVQ4y2NgGBJg+QqP/yBMtuZXr47/v3V3FWmGwGwFafzz5xMYgwwiyhCYrTCNyBhkYHuH5X+ibcWGQWowDIFpxGUzuitQDCFFMywsMFwAEiBkCCw2cIYBPkNgtuLUjMsQEL37YDlhjdgMgWkkSTOyIWRppDsAABifRorVNHrHAAAAAElFTkSuQmCC"],["Саженец джунглевого дерева",547,0.32,""],["Алмаз",538,0.31,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEUAAAD////V//ah++hK7dks4NggxbUaqqcckZoRcnoUXlN/hNeyAAAAAXRSTlMAQObYZgAAAF1JREFUeNpjwApmzoTQnIJCE8CMiS5GWWABEWNltwVghpCQC4gx0dHFuKwKxHByNm4DM8SMTdpBjEku5eVpXUAGl3taWtkCECM8La0YxGBY4WKcBTaZa9WqBUg2AwByXRcdUQ3W3QAAAABJRU5ErkJggg=="],["Саженец дуба",532,0.31,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAABXrT9Ajy9/YTlwUy4fZRlaPx4QUhBMMhRxFB0lAAAAAXRSTlMAQObYZgAAAHBJREFUeNpjQAVMEIqRIZQBBAoUGYrdGRgYGFyCyk3SGBgYhEQdStwCQSpUzFgchAQYQHItDIwgBmuJEHsAAwMDm1ugYkgGAwODakiKhVurAgOTEpuIRwaTAkibqpMAA4jBJOEIokDKPQSgjAwGBgYArKANopKCfzUAAAAASUVORK5CYII="],["Ведро",528,1.22,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAiUlEQVQ4y7WT7QnAIAxEXcpN/O8ODuMMjuQ2liucaIip/Qo8Cmnz7IXWuT/Ke980tgdTSi3n3CmlnJgiDoIYY4c9SnFVJWhiIITQkQLKlwIyCkaJuQ80a61TVgljmIIRLo/ZtwWolYBvqApw85UAD1wJlhG0PUiBOSxjUMCvcUsgJbdO/+RnelIHlx5daQ1EbF8AAAAASUVORK5CYII="],["Саженец берёзы",518,0.3,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAADj3brJ16Wsv2JsnjhafjNRdC0iA6QfAAAAAXRSTlMAQObYZgAAAF1JREFUeNpjAIEABghgcYAyWE0DIAIBai4QhquyC1jIxUwoFSziECRsBlEUkhwCZrC6KLuYgAXczIJTQIwwZ0E1VpBuZ0VBF4guFyEWBogu1wQIgzmMAcowYWBgAAB1HAx0NUSrxgAAAABJRU5ErkJggg=="],["Саженец акации",517,0.3,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEUAAAB+mCF0jByObx9nfhd8XhJoTgijLTVsAAAAAXRSTlMAQObYZgAAAGVJREFUeNo1iUkOgCAQBDuoD3A9i/IDjGeMy9kNzsYE/v8EM0OsS1eqQbRgjCh401zsFckk67s0VHR/XJzms9EgarmedAlZ+XyhorQdQCR2NCyZdB2tUO8Wi7rDDuZyzy+I+ADgA1BsDQGoWxSFAAAAAElFTkSuQmCC"],["Саженец тёмного дуба",512,0.3,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAABXrT9Ajy9/YTlwUy4fZRlaPx4QUhBMMhRxFB0lAAAAAXRSTlMAQObYZgAAAGFJREFUeNpjwAGYAoAEe5ACQxE7iKsYrhiuCqSLIlpFy8RBUu1B4U0FICnW8tKwDBBDvSy0ohUkVZCW3lGoAGKpprUzgLWHpDSAGRXOLgkMYODs1gBhJKe0gGm2lIw0BgYAvE4TzMzu1l0AAAAASUVORK5CYII="]];
 const items=ITEMS.map(([n,c,s,g])=>({n,c,s,d:s/54,g:g&&g.startsWith("data:")?g:""}));
+items.forEach((it,i)=>{it._id=i});
 const fmt=x=>x.toLocaleString("ru-RU");
+const num=x=>Math.round(x).toLocaleString("ru-RU");
 const dfmt=d=>d>=10?Math.round(d).toLocaleString("ru-RU"):d.toFixed(d>=1?1:2).replace(".",",");
+const pct=(x,dec)=>x.toFixed(dec).replace(".",",");
 const norm=s=>s.toLowerCase().replace(/ё/g,"е");
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const total=items.reduce((a,i)=>a+i.c,0);
 const totSh=items.reduce((a,i)=>a+i.s,0);
-const totD=totSh/54;
 const maxC=Math.max(...items.map(i=>i.c));
 const byCount=[...items].sort((a,b)=>b.c-a.c);
+byCount.forEach((it,i)=>{it._rank=i+1});
+const ascC=[...items].sort((a,b)=>a.c-b.c);
+const minC=ascC[0].c, medC=ascC[Math.floor(ascC.length/2)].c;
+const top10=byCount.slice(0,10).reduce((a,i)=>a+i.c,0);
+const top10pct=top10/total*100;
 
-/* theme */
-const root=document.documentElement;
-function applyTheme(t){
-  if(t==="light")root.setAttribute("data-theme","light");else root.removeAttribute("data-theme");
-  const s=document.getElementById("icon-sun");
-  s.innerHTML=t==="light"
-    ?'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'
-    :'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>';
+const state={q:"",sortKey:"c",dir:-1,selected:byCount[0]};
+
+/* ---------- header ---------- */
+document.getElementById("chipPos").textContent=items.length;
+document.getElementById("chipTotal").textContent=fmt(total);
+const clockEl=document.getElementById("clock");
+function tickClock(){
+  const d=new Date();
+  clockEl.textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":");
 }
-let theme=localStorage.getItem("stash-theme");
-applyTheme(theme||"dark");
-document.getElementById("theme").onclick=()=>{
-  theme=(root.getAttribute("data-theme")==="light")?"dark":"light";
-  localStorage.setItem("stash-theme",theme);applyTheme(theme);
-};
+tickClock();setInterval(tickClock,1000);
 
-/* counters */
-function countUp(el,target){
-  if(reduced){el.textContent=fmt(target);return}
-  const dur=950,t0=performance.now();
-  const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(target*e));if(p<1)requestAnimationFrame(step)};
-  requestAnimationFrame(step);
+/* ---------- ticker ---------- */
+document.getElementById("ticker").innerHTML=[
+  ["MIN",num(minC)+" шт"],["MAX",num(maxC)+" шт"],["AVG",num(total/items.length)+" шт"],
+  ["МЕДИАНА",num(medC)+" шт"],["БЕЗ ИКОНКИ",items.filter(i=>!i.g).length],
+  ["ШАЛКЕР","1 728 шт"],["ДАБЛ","54 шалкера"],["ТОП-10",pct(top10pct,1)+"%"]
+].map(([k,v])=>`<span><b>${k}</b> ${v}</span>`).join("");
+
+/* ---------- telemetry chart ---------- */
+(function(){
+  const W=300,H=104,L=8,R=8,T=12,B=18;
+  const n=byCount.length;
+  let cum=0;const pts=[];
+  for(let i=0;i<n;i++){cum+=byCount[i].c;if(i%6===0||i===n-1)pts.push([i/(n-1),cum/total]);}
+  const X=f=>L+f*(W-L-R),Y=v=>T+(1-v)*(H-T-B);
+  const line=pts.map((p,k)=>(k?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join(" ");
+  const area=line+` L ${X(1).toFixed(1)} ${Y(0).toFixed(1)} L ${X(0).toFixed(1)} ${Y(0).toFixed(1)} Z`;
+  const tx=X(10/n),ty=Y(top10/total);
+  const M="ui-monospace,Consolas,monospace";
+  const gl=[.25,.5,.75,1].map(v=>
+    `<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.06)" stroke-dasharray="2 3"/>`+
+    `<text x="${W-R}" y="${(Y(v)-2.5).toFixed(1)}" text-anchor="end" font-size="7" fill="#4f5b62" font-family="${M}">${v*100}%</text>`).join("");
+  document.getElementById("cumChart").innerHTML=
+    `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".32"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></linearGradient></defs>`+
+    gl+
+    `<path d="${area}" fill="url(#cg)"/>`+
+    `<path d="${line}" fill="none" stroke="#ff8a3d" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`+
+    `<line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="rgba(255,138,61,.4)" stroke-dasharray="2 2"/>`+
+    `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3" fill="#ff8a3d" stroke="#0b0e10" stroke-width="1.5"/>`+
+    `<text x="${(tx+5).toFixed(1)}" y="${(ty+3).toFixed(1)}" font-size="8" font-weight="700" fill="#ffb066" font-family="${M}">ТОП-10 · ${pct(top10pct,1)}%</text>`+
+    `<text x="${L}" y="${H-4}" font-size="7" fill="#4f5b62" font-family="${M}">РАНГ 1</text>`+
+    `<text x="${W-R}" y="${H-4}" text-anchor="end" font-size="7" fill="#4f5b62" font-family="${M}">${n} · 100%</text>`;
+})();
+document.getElementById("ts-top10").textContent=pct(top10pct,1)+"%";
+document.getElementById("ts-avg").textContent=num(total/items.length);
+document.getElementById("ts-med").textContent=num(medC);
+document.getElementById("ts-min").textContent=num(minC);
+
+/* ---------- composition ---------- */
+(function(){
+  const C=["#ff8a3d","#ffb066","#5bd6e6","#54e39b","#c4b5fd","#f472b6","#3a4650"];
+  const top6=byCount.slice(0,6);
+  const restC=total-top6.reduce((a,i)=>a+i.c,0),restN=items.length-6;
+  const comp=top6.map((i,k)=>({n:i.n,c:i.c,col:C[k]})).concat([{n:`Остальные (${restN})`,c:restC,col:C[6]}]);
+  document.getElementById("stack").innerHTML=comp.map(s=>
+    `<i style="width:${(s.c/total*100).toFixed(2)}%;background:${s.col}" title="${esc(s.n)}"></i>`).join("");
+  document.getElementById("legend").innerHTML=comp.map(s=>
+    `<span><i style="background:${s.col}"></i><b>${esc(s.n)}</b>${pct(s.c/total*100,1)}%</span>`).join("");
+})();
+
+/* ---------- inspector ---------- */
+function updateInspector(){
+  const it=state.selected;if(!it)return;
+  document.getElementById("i-rank").textContent="#"+it._rank;
+  const ic=document.getElementById("i-ic");
+  ic.className=it.g?"i-ic":"i-ic ph";
+  ic.innerHTML=it.g?`<img src="${it.g}" alt="">`:esc(it.n[0]);
+  document.getElementById("i-name").textContent=it.n;
+  document.getElementById("i-sub").textContent=`${it._rank} место · ${fmt(Math.round(it.s))} шалк.`;
+  document.getElementById("i-c").textContent=fmt(it.c)+" шт";
+  document.getElementById("i-sh").textContent=fmt(Math.round(it.s*10)/10);
+  document.getElementById("i-d").textContent=dfmt(it.d);
+  document.getElementById("i-pct").textContent=pct(it.c/total*100,2)+"%";
+  document.getElementById("i-bar").style.width=Math.max(1.5,it.c/maxC*100)+"%";
+  document.getElementById("selMini").innerHTML=`${esc(it.n)} <small>· ${fmt(it.c)} шт</small>`;
 }
 
-/* stats */
-const stats=[
-  [total,"предметов всего"],
-  [Math.round(totSh),"шалкеров"],
-  [Math.round(totD),"дабл-сундуков"],
-  [items.length,"позиций в списке"]
-];
-document.getElementById("stats").innerHTML=stats.map(([v,l],i)=>
-  `<div class="stat"><b data-v="${v}">0</b><span>${l}</span></div>`).join("");
-document.querySelectorAll("#stats b").forEach(b=>countUp(b,+b.dataset.v));
-document.getElementById("total-label").textContent=items.length+" позиций";
-
-/* podium */
-const podCls=["first","second","third"];
-document.getElementById("podium").innerHTML=byCount.slice(0,3).map((i,idx)=>`
-  <div class="pod ${podCls[idx]}" data-idx="${items.indexOf(i)}">
-    <span class="rk">#${idx+1}</span>
-    ${i.g?`<img class="ic" src="${i.g}" alt="">`:`<div class="ic ph">${esc(i.n[0])}</div>`}
-    <div class="nm">${esc(i.n)}</div>
-    <div class="big">${fmt(i.c)}</div>
-    <div class="sm">${fmt(Math.round(i.s))} шалк. · ${dfmt(i.d)} дабл. · ${(i.c/total*100).toFixed(1).replace(".",",")}%</div>
-    <div class="meter"><i data-w="${Math.max(2,i.c/maxC*100).toFixed(1)}%"></i></div>
-  </div>`).join("");
-
-/* composition: top-6 + others */
-const COLORS=["#34d399","#2dd4bf","#a3e635","#4ade80","#22d3ee","#86efac","#64748b"];
-const top6=byCount.slice(0,6);
-const restSum=total-top6.reduce((a,i)=>a+i.c,0);
-const restN=items.length-top6.length;
-const comp=top6.map((i,k)=>({n:i.n,c:i.c,col:COLORS[k]})).concat([{n:"Остальные ("+restN+")",c:restSum,col:COLORS[6]}]);
-document.getElementById("compbar").innerHTML=comp.map((s,k)=>`<i data-col="${s.col}" data-w="${(s.c/total*100).toFixed(2)}%" title="${esc(s.n)} — ${(s.c/total*100).toFixed(1)}%"></i>`).join("");
-document.getElementById("legend").innerHTML=comp.map(s=>
-  `<span><i style="background:${s.col}"></i><b>${esc(s.n)}</b> ${(s.c/total*100).toFixed(1).replace(".",",")}%</span>`).join("");
-if(!reduced){
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    document.querySelectorAll("#podium .meter i,#compbar i").forEach(el=>{el.style.width=el.dataset.w});
-  }));
-}else{
-  document.querySelectorAll("#podium .meter i,#compbar i").forEach(el=>{el.style.width=el.dataset.w});
-}
-
-/* list */
-let sortKey="c",dir=-1,qRaw="";
-const seg=document.getElementById("seg");
-const listEl=document.getElementById("list"),foundEl=document.getElementById("found");
-const label={c:"По количеству",d:"По дабл-сундукам",n:"А–Я"};
-function hl(name,q){
+/* ---------- list ---------- */
+const listEl=document.getElementById("list"),foundEl=document.getElementById("found"),qEl=document.getElementById("q");
+function hlName(name,q){
   if(!q)return esc(name);
   const i=norm(name).indexOf(q);
   if(i<0)return esc(name);
   return esc(name.slice(0,i))+"<mark>"+esc(name.slice(i,i+q.length))+"</mark>"+esc(name.slice(i+q.length));
 }
-function render(){
-  const q=norm(qRaw.trim());
-  let a=items.filter(i=>norm(i.n).includes(q));
-  a.sort((x,y)=>sortKey==="n"?dir*x.n.localeCompare(y.n,"ru"):sortKey==="d"?dir*(x.d-y.d):dir*(x.c-y.c));
-  const rows=a.map(i=>{
-    const idx=items.indexOf(i),rank=byCount.indexOf(i)+1;
-    return `<div class="row" data-idx="${idx}">
-      <span class="rk">${rank}</span>
-      ${i.g?`<img class="ic" src="${i.g}" alt="" loading="lazy">`:`<span class="ic ph">${esc(i.n[0])}</span>`}
-      <div class="mid"><div class="nm">${hl(i.n,q)}</div><div class="meta">${fmt(Math.round(i.s*10)/10)} шалк. · ${dfmt(i.d)} дабл.</div></div>
-      <div class="cnt">${fmt(i.c)} шт.<small>${(i.c/maxC*100).toFixed(i.c/maxC*100<1?1:0).replace(".",",")}% от максимума</small></div>
-      <i class="bar" style="--w:${Math.max(0.5,i.c/maxC*100).toFixed(2)}%"></i>
-    </div>`;
-  }).join("");
-  listEl.innerHTML=rows||'<div class="empty">Ничего не найдено. Попробуй другой запрос.</div>';
-  foundEl.textContent=q?`Найдено: ${a.length} из ${items.length}`:"";
-  seg.querySelectorAll("button").forEach(b=>{
-    const k=b.dataset.k,on=k===sortKey;
-    b.classList.toggle("on",on);
-    b.textContent=label[k]+(on?(dir===-1?" ↓":" ↑"):"");
-  });
+function computeVisible(){
+  const q=norm(state.q.trim());
+  const a=items.filter(i=>norm(i.n).includes(q));
+  a.sort((x,y)=>state.sortKey==="n"?state.dir*x.n.localeCompare(y.n,"ru"):state.sortKey==="d"?state.dir*(x.d-y.d):state.dir*(x.c-y.c));
+  return a;
 }
-seg.onclick=e=>{
-  const b=e.target.closest("button");if(!b)return;
-  const k=b.dataset.k;
-  if(k===sortKey)dir=-dir;else{sortKey=k;dir=k==="n"?1:-1}
-  render();
-};
-document.getElementById("q").oninput=e=>{qRaw=e.target.value;render()};
+let visible=[];
+function renderList(){
+  const q=norm(state.q.trim());
+  listEl.innerHTML=visible.map(it=>`
+    <div class="it${it===state.selected?" on":""}" data-id="${it._id}">
+      <span class="it-rk">${String(it._rank).padStart(3,"0")}</span>
+      ${it.g?`<img class="it-ic" src="${it.g}" alt="" loading="lazy">`:`<span class="it-ic ph">${esc(it.n[0])}</span>`}
+      <div class="it-mid"><div class="it-nm">${hlName(it.n,q)}</div><div class="it-sub">${fmt(Math.round(it.s))} шалк. · ${dfmt(it.d)} дабл.</div></div>
+      <div class="it-val">${fmt(it.c)}<small>${pct(it.c/total*100,2)}%</small></div>
+    </div>`).join("")||'<div class="empty">НИЧЕГО НЕ НАЙДЕНО</div>';
+  foundEl.textContent=visible.length===items.length?items.length:visible.length+" / "+items.length;
+}
+function select(it,opts){
+  state.selected=it;
+  listEl.querySelectorAll(".it.on").forEach(e=>e.classList.remove("on"));
+  const on=listEl.querySelector(`.it[data-id="${it._id}"]`);
+  if(on){on.classList.add("on");if(opts&&opts.scroll&&on.scrollIntoView)on.scrollIntoView({block:"nearest",behavior:reduced?"auto":"smooth"})}
+  updateInspector();
+}
+listEl.addEventListener("click",e=>{
+  const el=e.target.closest(".it");
+  if(el)select(items[+el.dataset.id]);
+});
+qEl.addEventListener("input",e=>{state.q=e.target.value;refresh()});
 
-/* modal */
-const modal=document.getElementById("modal");
-function openModal(i){
-  document.getElementById("mic").outerHTML=i.g?`<img class="ic" id="mic" src="${i.g}" alt="">`:`<div class="ic ph" id="mic">${esc(i.n[0])}</div>`;
-  document.getElementById("mtitle").textContent=i.n;
-  document.getElementById("mcount").textContent=fmt(i.c)+" шт.";
-  document.getElementById("msh").textContent=fmt(Math.round(i.s*10)/10);
-  document.getElementById("md").textContent=dfmt(i.d);
-  document.getElementById("mpct").textContent=(i.c/total*100).toFixed(2).replace(".",",")+"%";
-  const bar=document.getElementById("mbar");bar.style.width="0";
-  modal.classList.add("open");
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width=Math.max(2,i.c/maxC*100)+"%"}));
+/* ---------- controls ---------- */
+const segEl=document.getElementById("seg"),dirTxt=document.getElementById("dirTxt");
+function updateControls(){
+  segEl.querySelectorAll(".tile[data-k]").forEach(b=>b.classList.toggle("on",b.dataset.k===state.sortKey));
+  dirTxt.textContent=state.dir===-1?"По убыванию ↓":"По возрастанию ↑";
 }
-function closeModal(){modal.classList.remove("open")}
-document.getElementById("mclose").onclick=closeModal;
-modal.onclick=e=>{if(e.target===modal)closeModal()};
-function onPick(e){
-  const el=e.target.closest("[data-idx]");
-  if(el)openModal(items[+el.dataset.idx]);
-}
-listEl.addEventListener("click",onPick);
-document.getElementById("podium").addEventListener("click",e=>{
-  const el=e.target.closest("[data-idx]");if(el)openModal(items[+el.dataset.idx]);
+document.getElementById("dirBtn").onclick=()=>{state.dir=-state.dir;refresh();updateControls()};
+segEl.addEventListener("click",e=>{
+  const b=e.target.closest("[data-k]");if(!b)return;
+  const k=b.dataset.k;
+  if(k===state.sortKey)state.dir=-state.dir;else{state.sortKey=k;state.dir=k==="n"?1:-1}
+  refresh();updateControls();
 });
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"){closeModal();document.getElementById("q").blur()}
-  if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();document.getElementById("q").focus()}
+  if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();qEl.focus()}
+  if(e.key==="Escape"&&document.activeElement===qEl)qEl.blur();
 });
 
-render();
+/* ---------- scene ---------- */
+const cv=document.getElementById("scene");
+const wrap=cv.parentElement;
+const ctx=cv.getContext?cv.getContext("2d"):null;
+const hovEl=document.getElementById("scene-hover");
+const COLS=7,ROWS=4,NS=COLS*ROWS,S=0.34;
+let W=0,H=0,DPR=1,yaw=0.62,t=0,dragging=false,moved=0,lastX=0,mouse=null,hover=null;
+let crates=[];
+const parts=[];for(let i=0;i<44;i++)parts.push({x:Math.random(),y:Math.random(),s:0.6+Math.random()*1.5,p:Math.random()*6.28,sp:0.25+Math.random()*0.8});
+
+function resizeScene(){
+  if(!ctx)return;
+  const r=wrap.getBoundingClientRect();
+  W=Math.max(240,r.width||640);H=Math.max(200,r.height||400);
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+function layoutScene(){
+  const list=visible.slice(0,NS);
+  const maxV=Math.max(1,...list.map(i=>i.c));
+  crates=list.map((it,k)=>{
+    const col=k%COLS,row=(k/COLS)|0;
+    return {it,x:(col-(COLS-1)/2)*1.14,z:(row-(ROWS-1)/2)*1.14,h:0.26+1.3*Math.sqrt(it.c/maxV)};
+  });
+  hover=null;
+}
+function updateSceneMeta(){
+  const n=Math.min(visible.length,NS);
+  document.getElementById("scene-n").textContent=n;
+  const q=state.q.trim();
+  document.getElementById("scene-title").textContent=q?"ФИЛЬТР: «"+q+"»":({c:"ТОП-28 ПО КОЛИЧЕСТВУ",d:"ТОП-28 ПО ДАБЛ-СУНДУКАМ",n:"ТОП-28 ПО АЛФАВИТУ"})[state.sortKey];
+}
+function refresh(){
+  visible=computeVisible();
+  renderList();
+  updateSceneMeta();
+  layoutScene();
+}
+function pip(px,py,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+    if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+
+function frame(now){
+  if(!ctx)return;
+  const ts=(now||0)/1000;
+  const dt=Math.min(0.05,Math.max(0.001,ts-(frame._t||ts-0.016)));
+  frame._t=ts;
+  if(!dragging&&!reduced)yaw+=dt*0.045;
+  const cos=Math.cos(yaw),sin=Math.sin(yaw);
+  const tile=Math.max(30,Math.min(W/10.5,H/5.9,82));
+  const cx=W/2,cy=H*0.61,hpx=tile*0.8;
+  const P=(x,y,z)=>{const xr=x*cos-z*sin,zr=x*sin+z*cos;return [cx+(xr-zr)*tile*0.5,cy+(xr+zr)*tile*0.25-y*hpx]};
+  const depth=(x,z)=>x*sin+z*cos;
+  ctx.clearRect(0,0,W,H);
+
+  const g=ctx.createRadialGradient(cx,cy-tile*0.5,0,cx,cy-tile*0.5,Math.max(W,H)*0.6);
+  g.addColorStop(0,"rgba(255,138,61,.08)");g.addColorStop(0.5,"rgba(80,110,130,.05)");g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+  for(const p of parts){
+    const ax=(p.x*W+Math.sin(ts*p.sp+p.p)*20+W)%W;
+    const ay=((p.y*H-(ts*p.sp*7)%H)+H)%H;
+    ctx.globalAlpha=0.07+0.09*(0.5+0.5*Math.sin(ts*p.sp*2+p.p));
+    ctx.fillStyle="#a8bcc9";
+    ctx.fillRect(ax,ay,p.s,p.s);
+  }
+  ctx.globalAlpha=1;
+
+  const gx=((COLS-1)/2)*1.14+0.86,gz=((ROWS-1)/2)*1.14+0.86;
+  ctx.strokeStyle="rgba(255,255,255,.055)";ctx.lineWidth=1;ctx.beginPath();
+  for(let v=-gx;v<=gx+0.001;v+=0.57){const a=P(v,0,-gz),b=P(v,0,gz);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
+  for(let v=-gz;v<=gz+0.001;v+=0.57){const a=P(-gx,0,v),b=P(gx,0,v);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
+  ctx.stroke();
+
+  const sel=state.selected;
+  const selCrate=sel?crates.find(c=>c.it===sel):null;
+  if(selCrate){
+    const [sx,sy]=P(selCrate.x,0,selCrate.z);
+    const pulse=1+0.06*Math.sin(ts*3);
+    ctx.save();
+    ctx.strokeStyle="rgba(255,138,61,"+(0.65+0.25*Math.sin(ts*3)).toFixed(2)+")";
+    ctx.lineWidth=1.4;ctx.setLineDash([5,5]);ctx.lineDashOffset=-ts*14;
+    ctx.beginPath();ctx.ellipse(sx,sy,tile*0.62*pulse,tile*0.31*pulse,0,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+  }
+
+  const fillPoly=(pts,fill,stroke,lw)=>{
+    ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}
+  };
+
+  const order=crates.slice().sort((a,b)=>depth(a.x,a.z)-depth(b.x,b.z));
+  const polys=[];
+  const nx=sin>=0?1:-1,nz=cos>=0?1:-1;
+  for(const c of order){
+    const x=c.x,z=c.z,h=c.h;
+    const isSel=sel&&c.it===sel;
+    const top=[P(x-S,h,z-S),P(x+S,h,z-S),P(x+S,h,z+S),P(x-S,h,z+S)];
+    const b0=P(x-S,0,z-S),b1=P(x+S,0,z-S),b2=P(x+S,0,z+S),b3=P(x-S,0,z+S);
+    fillPoly([b0,b1,b2,b3],"rgba(0,0,0,.4)");
+    const xf=[P(x+nx*S,0,z-S),P(x+nx*S,0,z+S),P(x+nx*S,h,z+S),P(x+nx*S,h,z-S)];
+    const zf=[P(x-S,0,z+nz*S),P(x+S,0,z+nz*S),P(x+S,h,z+nz*S),P(x-S,h,z+nz*S)];
+    if(isSel){
+      ctx.save();ctx.shadowColor="rgba(255,138,61,.55)";ctx.shadowBlur=22;
+      fillPoly(xf,"#d96a24","rgba(255,224,196,.9)",1);
+      fillPoly(zf,"#a84c15","rgba(255,224,196,.9)",1);
+      fillPoly(top,"#ffa05c","rgba(255,224,196,.95)",1);
+      ctx.restore();
+    }else{
+      const st=hover&&hover.it===c.it?"rgba(255,255,255,.32)":"rgba(255,255,255,.07)";
+      const hov=hover&&hover.it===c.it;
+      fillPoly(xf,hov?"#26323b":"#1d262e",st,1);
+      fillPoly(zf,hov?"#1c252c":"#151c22",st,1);
+      fillPoly(top,hov?"#36454f":"#2b3740",st,1);
+    }
+    polys.push({c,pts:[top,xf,zf]});
+  }
+
+  let hit=null;
+  if(mouse){
+    for(let i=polys.length-1;i>=0;i--){
+      const pl=polys[i];
+      for(const poly of pl.pts){if(pip(mouse.x,mouse.y,poly)){hit=pl.c;break}}
+      if(hit)break;
+    }
+  }
+  hover=hit;
+  cv.style.cursor=dragging?"grabbing":(hit?"pointer":"grab");
+  if(hovEl){
+    const txt=hit?`${hit.it.n} · ${fmt(hit.it.c)} шт · ${pct(hit.it.c/total*100,2)}%`:"";
+    if(hovEl._t!==txt){hovEl.textContent=txt;hovEl._t=txt}
+  }
+
+  if(selCrate){
+    const [lx,ly]=P(selCrate.x,selCrate.h+0.16,selCrate.z);
+    const label=sel.n.length>22?sel.n.slice(0,21)+"…":sel.n;
+    const sub=fmt(sel.c)+" шт";
+    ctx.font="700 11px ui-monospace,Consolas,monospace";
+    const w1=ctx.measureText(label).width;
+    ctx.font="600 9.5px ui-monospace,Consolas,monospace";
+    const w2=ctx.measureText(sub).width;
+    const bw=Math.max(w1,w2)+18,bh=32;
+    const bx=Math.max(6,Math.min(W-bw-6,lx-bw/2));
+    const by=Math.max(6,Math.min(H-bh-6,ly-bh-14));
+    ctx.save();
+    ctx.strokeStyle="rgba(255,138,61,.55)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(lx,ly+2);ctx.lineTo(bx+bw/2,by+bh+2);ctx.stroke();
+    ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=12;ctx.shadowOffsetY=4;
+    ctx.fillStyle="rgba(22,15,9,.94)";ctx.strokeStyle="rgba(255,138,61,.7)";ctx.lineWidth=1;
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(bx,by,bw,bh,8);else ctx.rect(bx,by,bw,bh);
+    ctx.fill();
+    ctx.shadowColor="transparent";ctx.shadowOffsetY=0;ctx.stroke();
+    ctx.restore();
+    ctx.textAlign="left";ctx.textBaseline="alphabetic";
+    ctx.fillStyle="#ffd2ac";ctx.font="700 11px ui-monospace,Consolas,monospace";
+    ctx.fillText(label,bx+9,by+14);
+    ctx.fillStyle="#ff9a52";ctx.font="600 9.5px ui-monospace,Consolas,monospace";
+    ctx.fillText(sub,bx+9,by+26);
+  }
+  requestAnimationFrame(frame);
+}
+
+if(ctx){
+  resizeScene();
+  if(window.ResizeObserver){new ResizeObserver(resizeScene).observe(wrap)}
+  else{window.addEventListener("resize",resizeScene)}
+  cv.addEventListener("pointerdown",e=>{
+    dragging=true;moved=0;lastX=e.clientX;
+    if(cv.setPointerCapture&&e.pointerId!=null)cv.setPointerCapture(e.pointerId);
+    const r=cv.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top};
+  });
+  cv.addEventListener("pointermove",e=>{
+    const r=cv.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top};
+    if(dragging){
+      const dx=e.clientX-lastX;lastX=e.clientX;
+      yaw+=dx*0.006;moved+=Math.abs(dx);
+    }
+  });
+  const endDrag=()=>{
+    if(!dragging)return;
+    dragging=false;
+    if(moved<5&&hover)select(hover.it,{scroll:true});
+  };
+  cv.addEventListener("pointerup",endDrag);
+  cv.addEventListener("pointercancel",()=>{dragging=false});
+  cv.addEventListener("pointerleave",()=>{mouse=null});
+  requestAnimationFrame(frame);
+}
+
+/* ---------- init ---------- */
+updateControls();
+updateInspector();
+refresh();
 </script>
 </body>
 </html>
