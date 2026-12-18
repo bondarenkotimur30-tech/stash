@@ -159,7 +159,7 @@ h1{font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.04;margin:0 0 14px;font-we
 <main>
   <section class="hero">
     <h1>Ресурсы <span class="grad">стеша</span></h1>
-    <p class="sub">Полный подсчёт запасов. Шалкер = 1 728 шт., дабл-сундук = 54 шалкера. Кликни по предмету — покажу детали.</p>
+    <p class="sub">Запасы стеша. Шалкер = 1 728 шт., дабл-сундук = 54 шалкера. В списке — 301 позиция от 500 шт.; итоги «по всему файлу» включают и более мелкие позиции. Кликни по предмету — покажу детали.</p>
     <div class="stats" id="stats"></div>
   </section>
 
@@ -234,21 +234,22 @@ document.getElementById("theme").onclick=()=>{
 
 /* counters */
 function countUp(el,target){
-  if(reduced){el.textContent=fmt(target);return}
+  const pre=el.dataset.pre||"";
+  if(reduced){el.textContent=pre+fmt(target);return}
   const dur=950,t0=performance.now();
-  const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(target*e));if(p<1)requestAnimationFrame(step)};
+  const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=pre+fmt(Math.round(target*e));if(p<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
 
 /* stats */
 const stats=[
-  [total,"предметов всего"],
-  [Math.round(totSh),"шалкеров"],
-  [Math.round(totD),"дабл-сундуков"],
-  [items.length,"позиций в списке"]
+  [total,"предметов в списке",""],
+  [190400,"шалкеров (по всему файлу)","≈ "],
+  [3526,"дабл-сундуков (по всему файлу)","≈ "],
+  [items.length,"позиций от 500 шт.",""]
 ];
-document.getElementById("stats").innerHTML=stats.map(([v,l],i)=>
-  `<div class="stat"><b data-v="${v}">0</b><span>${l}</span></div>`).join("");
+document.getElementById("stats").innerHTML=stats.map(([v,l,pre])=>
+  `<div class="stat"><b data-v="${v}" data-pre="${pre}">0</b><span>${l}</span></div>`).join("");
 document.querySelectorAll("#stats b").forEach(b=>countUp(b,+b.dataset.v));
 document.getElementById("total-label").textContent=items.length+" позиций";
 
